@@ -26,6 +26,11 @@ export function isNew(product) {
   return product.tags.includes('new')
 }
 
+export function getPriceBounds() {
+  const prices = products.map((p) => p.price)
+  return { min: Math.min(...prices), max: Math.max(...prices) }
+}
+
 // filters: { category, size, color, minPrice, maxPrice, tag, q }
 export function filterProducts(list, filters = {}) {
   return list.filter((p) => {

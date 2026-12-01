@@ -1,38 +1,1322 @@
 [
-  {"id":"p1","slug":"classic-black-tee","name":"Classic Black Tee","category":"regular-fit","color":"Black","price":499,"mrp":799,"tags":["bestseller"],"stock":{"S":5,"M":12,"L":0,"XL":4},"imageUrl":"https://placehold.co/800x1000/png?text=Classic+Black+Tee","imagePrompt":"plain black regular fit t-shirt"},
-  {"id":"p2","slug":"oversized-white-tee","name":"Oversized White Tee","category":"oversized","color":"White","price":699,"mrp":999,"tags":["new"],"stock":{"S":3,"M":8,"L":10,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Oversized+White+Tee","imagePrompt":"plain white oversized t-shirt"},
-  {"id":"p3","slug":"washed-grey-hoodie","name":"Washed Grey Hoodie","category":"hoodies","color":"Grey","price":1299,"mrp":1799,"tags":["new"],"stock":{"S":0,"M":0,"L":0,"XL":0},"imageUrl":"https://placehold.co/800x1000/png?text=Washed+Grey+Hoodie","imagePrompt":"acid washed grey hoodie"},
-  {"id":"p4","slug":"striped-football-jersey","name":"Striped Football Jersey","category":"football-jerseys","color":"Black","price":899,"mrp":1199,"tags":["bestseller"],"stock":{"S":6,"M":9,"L":7,"XL":3},"imageUrl":"https://placehold.co/800x1000/png?text=Striped+Jersey","imagePrompt":"black and white vertical striped football jersey"},
-  {"id":"p5","slug":"wing-print-oversized-tee","name":"Wing Print Oversized Tee","category":"oversized","color":"Black","price":899,"mrp":1299,"tags":["print","bestseller"],"stock":{"S":4,"M":10,"L":8,"XL":5},"imageUrl":"https://placehold.co/800x1000/png?text=Wing+Print+Tee","imagePrompt":"washed black oversized t-shirt with cream wing artwork"},
-  {"id":"p6","slug":"statue-graphic-tee","name":"Statue Graphic Tee","category":"oversized","color":"Black","price":849,"mrp":1199,"tags":["print","new"],"stock":{"S":2,"M":6,"L":6,"XL":0},"imageUrl":"https://placehold.co/800x1000/png?text=Statue+Tee","imagePrompt":"black oversized t-shirt with greyscale classical statue artwork"},
-  {"id":"p7","slug":"sand-oversized-tee","name":"Sand Oversized Tee","category":"oversized","color":"Beige","price":749,"mrp":1099,"tags":[],"stock":{"S":7,"M":7,"L":5,"XL":5},"imageUrl":"https://placehold.co/800x1000/png?text=Sand+Tee","imagePrompt":"sand beige oversized t-shirt"},
-  {"id":"p8","slug":"botanical-print-tee","name":"Botanical Print Tee","category":"regular-fit","color":"Cream","price":599,"mrp":899,"tags":["print","new"],"stock":{"S":5,"M":8,"L":4,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Botanical+Tee","imagePrompt":"cream t-shirt with vintage flower artwork"},
-  {"id":"p9","slug":"olive-essential-tee","name":"Olive Essential Tee","category":"regular-fit","color":"Olive","price":449,"mrp":699,"tags":[],"stock":{"S":9,"M":11,"L":9,"XL":6},"imageUrl":"https://placehold.co/800x1000/png?text=Olive+Tee","imagePrompt":"plain olive green regular fit t-shirt"},
-  {"id":"p10","slug":"sunburst-print-tee","name":"Sunburst Print Tee","category":"regular-fit","color":"White","price":549,"mrp":799,"tags":["print"],"stock":{"S":0,"M":4,"L":6,"XL":3},"imageUrl":"https://placehold.co/800x1000/png?text=Sunburst+Tee","imagePrompt":"white t-shirt with black sunburst artwork"},
-  {"id":"p11","slug":"black-pullover-hoodie","name":"Black Pullover Hoodie","category":"hoodies","color":"Black","price":1399,"mrp":1899,"tags":["bestseller"],"stock":{"S":3,"M":5,"L":5,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Black+Hoodie","imagePrompt":"plain black pullover hoodie"},
-  {"id":"p12","slug":"cream-print-hoodie","name":"Cream Print Hoodie","category":"hoodies","color":"Cream","price":1499,"mrp":1999,"tags":["print","new"],"stock":{"S":2,"M":4,"L":3,"XL":1},"imageUrl":"https://placehold.co/800x1000/png?text=Cream+Hoodie","imagePrompt":"cream hoodie with abstract black brush artwork"},
-  {"id":"p13","slug":"brown-zip-hoodie","name":"Brown Zip Hoodie","category":"hoodies","color":"Brown","price":1599,"mrp":2199,"tags":[],"stock":{"S":4,"M":4,"L":4,"XL":4},"imageUrl":"https://placehold.co/800x1000/png?text=Brown+Zip+Hoodie","imagePrompt":"washed brown zip hoodie"},
-  {"id":"p14","slug":"number-08-jersey","name":"Number 08 Jersey","category":"football-jerseys","color":"Black","price":999,"mrp":1399,"tags":["new"],"stock":{"S":5,"M":7,"L":6,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=08+Jersey","imagePrompt":"black football jersey with white number 08 and star sleeves"},
-  {"id":"p15","slug":"white-retro-jersey","name":"White Retro Jersey","category":"football-jerseys","color":"White","price":949,"mrp":1299,"tags":[],"stock":{"S":3,"M":6,"L":0,"XL":3},"imageUrl":"https://placehold.co/800x1000/png?text=Retro+Jersey","imagePrompt":"white retro football jersey with black collar"},
-  {"id":"p16","slug":"red-street-jersey","name":"Red Street Jersey","category":"football-jerseys","color":"Red","price":999,"mrp":1499,"tags":["bestseller"],"stock":{"S":4,"M":8,"L":8,"XL":4},"imageUrl":"https://placehold.co/800x1000/png?text=Red+Jersey","imagePrompt":"deep red streetwear football jersey with white trim"},
-  {"id":"p17","slug":"tiger-graphic-tee","name":"Tiger Graphic Tee","category":"graphic-tees","color":"Black","price":699,"mrp":999,"tags":["print","new"],"stock":{"S":4,"M":8,"L":6,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Tiger+Tee","imagePrompt":"black tee with tiger artwork"},
-  {"id":"p18","slug":"skyline-graphic-tee","name":"Skyline Graphic Tee","category":"graphic-tees","color":"White","price":649,"mrp":899,"tags":["print"],"stock":{"S":5,"M":5,"L":5,"XL":5},"imageUrl":"https://placehold.co/800x1000/png?text=Skyline+Tee","imagePrompt":"white tee with city skyline line art"},
-  {"id":"p19","slug":"flame-graphic-tee","name":"Flame Graphic Tee","category":"graphic-tees","color":"Grey","price":749,"mrp":1099,"tags":["print","bestseller"],"stock":{"S":2,"M":7,"L":7,"XL":3},"imageUrl":"https://placehold.co/800x1000/png?text=Flame+Tee","imagePrompt":"washed grey tee with flame artwork"},
-  {"id":"p20","slug":"black-classic-polo","name":"Black Classic Polo","category":"polos","color":"Black","price":799,"mrp":1199,"tags":["bestseller"],"stock":{"S":6,"M":9,"L":8,"XL":4},"imageUrl":"https://placehold.co/800x1000/png?text=Black+Polo","imagePrompt":"black polo shirt"},
-  {"id":"p21","slug":"white-tipped-polo","name":"White Tipped Polo","category":"polos","color":"White","price":849,"mrp":1199,"tags":["new"],"stock":{"S":3,"M":6,"L":4,"XL":0},"imageUrl":"https://placehold.co/800x1000/png?text=Tipped+Polo","imagePrompt":"white polo with black collar tipping"},
-  {"id":"p22","slug":"navy-knit-polo","name":"Navy Knit Polo","category":"polos","color":"Navy","price":999,"mrp":1399,"tags":[],"stock":{"S":2,"M":4,"L":4,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Navy+Polo","imagePrompt":"navy knitted polo"},
-  {"id":"p23","slug":"grey-crew-sweatshirt","name":"Grey Crew Sweatshirt","category":"sweatshirts","color":"Grey","price":1099,"mrp":1599,"tags":["bestseller"],"stock":{"S":4,"M":6,"L":6,"XL":3},"imageUrl":"https://placehold.co/800x1000/png?text=Grey+Sweatshirt","imagePrompt":"grey crew neck sweatshirt"},
-  {"id":"p24","slug":"black-print-sweatshirt","name":"Black Print Sweatshirt","category":"sweatshirts","color":"Black","price":1199,"mrp":1699,"tags":["print","new"],"stock":{"S":3,"M":5,"L":5,"XL":1},"imageUrl":"https://placehold.co/800x1000/png?text=Print+Sweatshirt","imagePrompt":"black sweatshirt with white star artwork"},
-  {"id":"p25","slug":"cream-sweatshirt","name":"Cream Sweatshirt","category":"sweatshirts","color":"Cream","price":1049,"mrp":1499,"tags":[],"stock":{"S":0,"M":3,"L":5,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Cream+Sweatshirt","imagePrompt":"plain cream sweatshirt"},
-  {"id":"p26","slug":"black-long-sleeve","name":"Black Long Sleeve Tee","category":"long-sleeves","color":"Black","price":699,"mrp":999,"tags":[],"stock":{"S":7,"M":9,"L":7,"XL":5},"imageUrl":"https://placehold.co/800x1000/png?text=Black+Long+Sleeve","imagePrompt":"black long sleeve tee"},
-  {"id":"p27","slug":"olive-long-sleeve","name":"Olive Long Sleeve Tee","category":"long-sleeves","color":"Olive","price":729,"mrp":1049,"tags":["new"],"stock":{"S":4,"M":6,"L":6,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Olive+Long+Sleeve","imagePrompt":"olive long sleeve tee"},
-  {"id":"p28","slug":"sleeve-print-tee","name":"Sleeve Print Tee","category":"long-sleeves","color":"White","price":799,"mrp":1099,"tags":["print"],"stock":{"S":3,"M":5,"L":4,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Sleeve+Print","imagePrompt":"white long sleeve tee with sleeve lettering shapes"},
-  {"id":"p29","slug":"white-rib-tank","name":"White Rib Tank","category":"tank-tops","color":"White","price":349,"mrp":499,"tags":[],"stock":{"S":8,"M":10,"L":8,"XL":6},"imageUrl":"https://placehold.co/800x1000/png?text=Rib+Tank","imagePrompt":"white ribbed tank top"},
-  {"id":"p30","slug":"black-gym-tank","name":"Black Gym Tank","category":"tank-tops","color":"Black","price":399,"mrp":599,"tags":["bestseller"],"stock":{"S":5,"M":8,"L":8,"XL":4},"imageUrl":"https://placehold.co/800x1000/png?text=Gym+Tank","imagePrompt":"black athletic tank top"},
-  {"id":"p31","slug":"washed-print-tank","name":"Washed Print Tank","category":"tank-tops","color":"Grey","price":449,"mrp":649,"tags":["print"],"stock":{"S":0,"M":0,"L":0,"XL":0},"imageUrl":"https://placehold.co/800x1000/png?text=Print+Tank","imagePrompt":"washed grey tank with abstract print"},
-  {"id":"p32","slug":"black-joggers","name":"Black Joggers","category":"joggers","color":"Black","price":999,"mrp":1499,"tags":["bestseller"],"stock":{"S":5,"M":9,"L":9,"XL":5},"imageUrl":"https://placehold.co/800x1000/png?text=Black+Joggers","imagePrompt":"black cotton joggers"},
-  {"id":"p33","slug":"grey-joggers","name":"Grey Joggers","category":"joggers","color":"Grey","price":949,"mrp":1399,"tags":[],"stock":{"S":3,"M":7,"L":6,"XL":3},"imageUrl":"https://placehold.co/800x1000/png?text=Grey+Joggers","imagePrompt":"grey cotton joggers"},
-  {"id":"p34","slug":"cargo-joggers","name":"Cargo Joggers","category":"joggers","color":"Olive","price":1199,"mrp":1699,"tags":["new"],"stock":{"S":2,"M":5,"L":5,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Cargo+Joggers","imagePrompt":"olive cargo joggers"},
-  {"id":"p35","slug":"graffiti-graphic-tee","name":"Graffiti Graphic Tee","category":"graphic-tees","color":"Black","price":799,"mrp":1199,"tags":["print","new"],"stock":{"S":3,"M":6,"L":6,"XL":3},"imageUrl":"https://placehold.co/800x1000/png?text=Graffiti+Tee","imagePrompt":"black tee with abstract graffiti shapes"},
-  {"id":"p36","slug":"beige-pocket-polo","name":"Beige Pocket Polo","category":"polos","color":"Beige","price":899,"mrp":1299,"tags":[],"stock":{"S":4,"M":5,"L":5,"XL":2},"imageUrl":"https://placehold.co/800x1000/png?text=Pocket+Polo","imagePrompt":"beige polo with chest pocket"}
+  {
+    "id": "p1",
+    "slug": "classic-black-tee",
+    "name": "Classic Black Tee",
+    "category": "regular-fit",
+    "color": "Black",
+    "price": 499,
+    "mrp": 799,
+    "tags": [
+      "bestseller"
+    ],
+    "stock": {
+      "S": 5,
+      "M": 12,
+      "L": 0,
+      "XL": 4
+    },
+    "imageUrl": "/images/products/classic-black-tee.svg",
+    "imagePrompt": "plain black regular fit t-shirt",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/classic-black-tee.svg"
+      },
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/classic-black-tee-white.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/classic-black-tee-beige.svg"
+      }
+    ]
+  },
+  {
+    "id": "p2",
+    "slug": "oversized-white-tee",
+    "name": "Oversized White Tee",
+    "category": "oversized",
+    "color": "White",
+    "price": 699,
+    "mrp": 999,
+    "tags": [
+      "new"
+    ],
+    "stock": {
+      "S": 3,
+      "M": 8,
+      "L": 10,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/oversized-white-tee.svg",
+    "imagePrompt": "plain white oversized t-shirt",
+    "colors": [
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/oversized-white-tee.svg"
+      },
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/oversized-white-tee-grey.svg"
+      },
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/oversized-white-tee-olive.svg"
+      }
+    ]
+  },
+  {
+    "id": "p3",
+    "slug": "washed-grey-hoodie",
+    "name": "Washed Grey Hoodie",
+    "category": "hoodies",
+    "color": "Grey",
+    "price": 1299,
+    "mrp": 1799,
+    "tags": [
+      "new"
+    ],
+    "stock": {
+      "S": 0,
+      "M": 0,
+      "L": 0,
+      "XL": 0
+    },
+    "imageUrl": "/images/products/washed-grey-hoodie.svg",
+    "imagePrompt": "acid washed grey hoodie",
+    "colors": [
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/washed-grey-hoodie.svg"
+      },
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/washed-grey-hoodie-cream.svg"
+      },
+      {
+        "name": "Brown",
+        "hex": "#6d4b32",
+        "imageUrl": "/images/products/washed-grey-hoodie-brown.svg"
+      }
+    ]
+  },
+  {
+    "id": "p4",
+    "slug": "striped-football-jersey",
+    "name": "Striped Football Jersey",
+    "category": "football-jerseys",
+    "color": "Black",
+    "price": 899,
+    "mrp": 1199,
+    "tags": [
+      "bestseller"
+    ],
+    "stock": {
+      "S": 6,
+      "M": 9,
+      "L": 7,
+      "XL": 3
+    },
+    "imageUrl": "/images/products/striped-football-jersey.svg",
+    "imagePrompt": "black and white vertical striped football jersey",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/striped-football-jersey.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/striped-football-jersey-beige.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/striped-football-jersey-navy.svg"
+      }
+    ]
+  },
+  {
+    "id": "p5",
+    "slug": "wing-print-oversized-tee",
+    "name": "Wing Print Oversized Tee",
+    "category": "oversized",
+    "color": "Black",
+    "price": 899,
+    "mrp": 1299,
+    "tags": [
+      "print",
+      "bestseller"
+    ],
+    "stock": {
+      "S": 4,
+      "M": 10,
+      "L": 8,
+      "XL": 5
+    },
+    "imageUrl": "/images/products/wing-print-oversized-tee.svg",
+    "imagePrompt": "washed black oversized t-shirt with cream wing artwork",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/wing-print-oversized-tee.svg"
+      },
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/wing-print-oversized-tee-olive.svg"
+      },
+      {
+        "name": "Red",
+        "hex": "#8f2225",
+        "imageUrl": "/images/products/wing-print-oversized-tee-red.svg"
+      }
+    ]
+  },
+  {
+    "id": "p6",
+    "slug": "statue-graphic-tee",
+    "name": "Statue Graphic Tee",
+    "category": "oversized",
+    "color": "Black",
+    "price": 849,
+    "mrp": 1199,
+    "tags": [
+      "print",
+      "new"
+    ],
+    "stock": {
+      "S": 2,
+      "M": 6,
+      "L": 6,
+      "XL": 0
+    },
+    "imageUrl": "/images/products/statue-graphic-tee.svg",
+    "imagePrompt": "black oversized t-shirt with greyscale classical statue artwork",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/statue-graphic-tee.svg"
+      },
+      {
+        "name": "Brown",
+        "hex": "#6d4b32",
+        "imageUrl": "/images/products/statue-graphic-tee-brown.svg"
+      },
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/statue-graphic-tee-white.svg"
+      }
+    ]
+  },
+  {
+    "id": "p7",
+    "slug": "sand-oversized-tee",
+    "name": "Sand Oversized Tee",
+    "category": "oversized",
+    "color": "Beige",
+    "price": 749,
+    "mrp": 1099,
+    "tags": [],
+    "stock": {
+      "S": 7,
+      "M": 7,
+      "L": 5,
+      "XL": 5
+    },
+    "imageUrl": "/images/products/sand-oversized-tee.svg",
+    "imagePrompt": "sand beige oversized t-shirt",
+    "colors": [
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/sand-oversized-tee.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/sand-oversized-tee-navy.svg"
+      },
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/sand-oversized-tee-white.svg"
+      }
+    ]
+  },
+  {
+    "id": "p8",
+    "slug": "botanical-print-tee",
+    "name": "Botanical Print Tee",
+    "category": "regular-fit",
+    "color": "Cream",
+    "price": 599,
+    "mrp": 899,
+    "tags": [
+      "print",
+      "new"
+    ],
+    "stock": {
+      "S": 5,
+      "M": 8,
+      "L": 4,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/botanical-print-tee.svg",
+    "imagePrompt": "cream t-shirt with vintage flower artwork",
+    "colors": [
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/botanical-print-tee.svg"
+      },
+      {
+        "name": "Red",
+        "hex": "#8f2225",
+        "imageUrl": "/images/products/botanical-print-tee-red.svg"
+      },
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/botanical-print-tee-grey.svg"
+      }
+    ]
+  },
+  {
+    "id": "p9",
+    "slug": "olive-essential-tee",
+    "name": "Olive Essential Tee",
+    "category": "regular-fit",
+    "color": "Olive",
+    "price": 449,
+    "mrp": 699,
+    "tags": [],
+    "stock": {
+      "S": 9,
+      "M": 11,
+      "L": 9,
+      "XL": 6
+    },
+    "imageUrl": "/images/products/olive-essential-tee.svg",
+    "imagePrompt": "plain olive green regular fit t-shirt",
+    "colors": [
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/olive-essential-tee.svg"
+      },
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/olive-essential-tee-black.svg"
+      },
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/olive-essential-tee-cream.svg"
+      }
+    ]
+  },
+  {
+    "id": "p10",
+    "slug": "sunburst-print-tee",
+    "name": "Sunburst Print Tee",
+    "category": "regular-fit",
+    "color": "White",
+    "price": 549,
+    "mrp": 799,
+    "tags": [
+      "print"
+    ],
+    "stock": {
+      "S": 0,
+      "M": 4,
+      "L": 6,
+      "XL": 3
+    },
+    "imageUrl": "/images/products/sunburst-print-tee.svg",
+    "imagePrompt": "white t-shirt with black sunburst artwork",
+    "colors": [
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/sunburst-print-tee.svg"
+      },
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/sunburst-print-tee-grey.svg"
+      },
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/sunburst-print-tee-olive.svg"
+      }
+    ]
+  },
+  {
+    "id": "p11",
+    "slug": "black-pullover-hoodie",
+    "name": "Black Pullover Hoodie",
+    "category": "hoodies",
+    "color": "Black",
+    "price": 1399,
+    "mrp": 1899,
+    "tags": [
+      "bestseller"
+    ],
+    "stock": {
+      "S": 3,
+      "M": 5,
+      "L": 5,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/black-pullover-hoodie.svg",
+    "imagePrompt": "plain black pullover hoodie",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/black-pullover-hoodie.svg"
+      },
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/black-pullover-hoodie-cream.svg"
+      },
+      {
+        "name": "Brown",
+        "hex": "#6d4b32",
+        "imageUrl": "/images/products/black-pullover-hoodie-brown.svg"
+      }
+    ]
+  },
+  {
+    "id": "p12",
+    "slug": "cream-print-hoodie",
+    "name": "Cream Print Hoodie",
+    "category": "hoodies",
+    "color": "Cream",
+    "price": 1499,
+    "mrp": 1999,
+    "tags": [
+      "print",
+      "new"
+    ],
+    "stock": {
+      "S": 2,
+      "M": 4,
+      "L": 3,
+      "XL": 1
+    },
+    "imageUrl": "/images/products/cream-print-hoodie.svg",
+    "imagePrompt": "cream hoodie with abstract black brush artwork",
+    "colors": [
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/cream-print-hoodie.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/cream-print-hoodie-beige.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/cream-print-hoodie-navy.svg"
+      }
+    ]
+  },
+  {
+    "id": "p13",
+    "slug": "brown-zip-hoodie",
+    "name": "Brown Zip Hoodie",
+    "category": "hoodies",
+    "color": "Brown",
+    "price": 1599,
+    "mrp": 2199,
+    "tags": [],
+    "stock": {
+      "S": 4,
+      "M": 4,
+      "L": 4,
+      "XL": 4
+    },
+    "imageUrl": "/images/products/brown-zip-hoodie.svg",
+    "imagePrompt": "washed brown zip hoodie",
+    "colors": [
+      {
+        "name": "Brown",
+        "hex": "#6d4b32",
+        "imageUrl": "/images/products/brown-zip-hoodie.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/brown-zip-hoodie-beige.svg"
+      },
+      {
+        "name": "Red",
+        "hex": "#8f2225",
+        "imageUrl": "/images/products/brown-zip-hoodie-red.svg"
+      }
+    ]
+  },
+  {
+    "id": "p14",
+    "slug": "number-08-jersey",
+    "name": "Number 08 Jersey",
+    "category": "football-jerseys",
+    "color": "Black",
+    "price": 999,
+    "mrp": 1399,
+    "tags": [
+      "new"
+    ],
+    "stock": {
+      "S": 5,
+      "M": 7,
+      "L": 6,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/number-08-jersey.svg",
+    "imagePrompt": "black football jersey with white number 08 and star sleeves",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/number-08-jersey.svg"
+      },
+      {
+        "name": "Brown",
+        "hex": "#6d4b32",
+        "imageUrl": "/images/products/number-08-jersey-brown.svg"
+      },
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/number-08-jersey-white.svg"
+      }
+    ]
+  },
+  {
+    "id": "p15",
+    "slug": "white-retro-jersey",
+    "name": "White Retro Jersey",
+    "category": "football-jerseys",
+    "color": "White",
+    "price": 949,
+    "mrp": 1299,
+    "tags": [],
+    "stock": {
+      "S": 3,
+      "M": 6,
+      "L": 0,
+      "XL": 3
+    },
+    "imageUrl": "/images/products/white-retro-jersey.svg",
+    "imagePrompt": "white retro football jersey with black collar",
+    "colors": [
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/white-retro-jersey.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/white-retro-jersey-navy.svg"
+      },
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/white-retro-jersey-grey.svg"
+      }
+    ]
+  },
+  {
+    "id": "p16",
+    "slug": "red-street-jersey",
+    "name": "Red Street Jersey",
+    "category": "football-jerseys",
+    "color": "Red",
+    "price": 999,
+    "mrp": 1499,
+    "tags": [
+      "bestseller"
+    ],
+    "stock": {
+      "S": 4,
+      "M": 8,
+      "L": 8,
+      "XL": 4
+    },
+    "imageUrl": "/images/products/red-street-jersey.svg",
+    "imagePrompt": "deep red streetwear football jersey with white trim",
+    "colors": [
+      {
+        "name": "Red",
+        "hex": "#8f2225",
+        "imageUrl": "/images/products/red-street-jersey.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/red-street-jersey-navy.svg"
+      },
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/red-street-jersey-grey.svg"
+      }
+    ]
+  },
+  {
+    "id": "p17",
+    "slug": "tiger-graphic-tee",
+    "name": "Tiger Graphic Tee",
+    "category": "graphic-tees",
+    "color": "Black",
+    "price": 699,
+    "mrp": 999,
+    "tags": [
+      "print",
+      "new"
+    ],
+    "stock": {
+      "S": 4,
+      "M": 8,
+      "L": 6,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/tiger-graphic-tee.svg",
+    "imagePrompt": "black tee with tiger artwork",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/tiger-graphic-tee.svg"
+      },
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/tiger-graphic-tee-white.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/tiger-graphic-tee-beige.svg"
+      }
+    ]
+  },
+  {
+    "id": "p18",
+    "slug": "skyline-graphic-tee",
+    "name": "Skyline Graphic Tee",
+    "category": "graphic-tees",
+    "color": "White",
+    "price": 649,
+    "mrp": 899,
+    "tags": [
+      "print"
+    ],
+    "stock": {
+      "S": 5,
+      "M": 5,
+      "L": 5,
+      "XL": 5
+    },
+    "imageUrl": "/images/products/skyline-graphic-tee.svg",
+    "imagePrompt": "white tee with city skyline line art",
+    "colors": [
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/skyline-graphic-tee.svg"
+      },
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/skyline-graphic-tee-grey.svg"
+      },
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/skyline-graphic-tee-olive.svg"
+      }
+    ]
+  },
+  {
+    "id": "p19",
+    "slug": "flame-graphic-tee",
+    "name": "Flame Graphic Tee",
+    "category": "graphic-tees",
+    "color": "Grey",
+    "price": 749,
+    "mrp": 1099,
+    "tags": [
+      "print",
+      "bestseller"
+    ],
+    "stock": {
+      "S": 2,
+      "M": 7,
+      "L": 7,
+      "XL": 3
+    },
+    "imageUrl": "/images/products/flame-graphic-tee.svg",
+    "imagePrompt": "washed grey tee with flame artwork",
+    "colors": [
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/flame-graphic-tee.svg"
+      },
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/flame-graphic-tee-cream.svg"
+      },
+      {
+        "name": "Brown",
+        "hex": "#6d4b32",
+        "imageUrl": "/images/products/flame-graphic-tee-brown.svg"
+      }
+    ]
+  },
+  {
+    "id": "p20",
+    "slug": "black-classic-polo",
+    "name": "Black Classic Polo",
+    "category": "polos",
+    "color": "Black",
+    "price": 799,
+    "mrp": 1199,
+    "tags": [
+      "bestseller"
+    ],
+    "stock": {
+      "S": 6,
+      "M": 9,
+      "L": 8,
+      "XL": 4
+    },
+    "imageUrl": "/images/products/black-classic-polo.svg",
+    "imagePrompt": "black polo shirt",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/black-classic-polo.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/black-classic-polo-beige.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/black-classic-polo-navy.svg"
+      }
+    ]
+  },
+  {
+    "id": "p21",
+    "slug": "white-tipped-polo",
+    "name": "White Tipped Polo",
+    "category": "polos",
+    "color": "White",
+    "price": 849,
+    "mrp": 1199,
+    "tags": [
+      "new"
+    ],
+    "stock": {
+      "S": 3,
+      "M": 6,
+      "L": 4,
+      "XL": 0
+    },
+    "imageUrl": "/images/products/white-tipped-polo.svg",
+    "imagePrompt": "white polo with black collar tipping",
+    "colors": [
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/white-tipped-polo.svg"
+      },
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/white-tipped-polo-olive.svg"
+      },
+      {
+        "name": "Red",
+        "hex": "#8f2225",
+        "imageUrl": "/images/products/white-tipped-polo-red.svg"
+      }
+    ]
+  },
+  {
+    "id": "p22",
+    "slug": "navy-knit-polo",
+    "name": "Navy Knit Polo",
+    "category": "polos",
+    "color": "Navy",
+    "price": 999,
+    "mrp": 1399,
+    "tags": [],
+    "stock": {
+      "S": 2,
+      "M": 4,
+      "L": 4,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/navy-knit-polo.svg",
+    "imagePrompt": "navy knitted polo",
+    "colors": [
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/navy-knit-polo.svg"
+      },
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/navy-knit-polo-olive.svg"
+      },
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/navy-knit-polo-black.svg"
+      }
+    ]
+  },
+  {
+    "id": "p23",
+    "slug": "grey-crew-sweatshirt",
+    "name": "Grey Crew Sweatshirt",
+    "category": "sweatshirts",
+    "color": "Grey",
+    "price": 1099,
+    "mrp": 1599,
+    "tags": [
+      "bestseller"
+    ],
+    "stock": {
+      "S": 4,
+      "M": 6,
+      "L": 6,
+      "XL": 3
+    },
+    "imageUrl": "/images/products/grey-crew-sweatshirt.svg",
+    "imagePrompt": "grey crew neck sweatshirt",
+    "colors": [
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/grey-crew-sweatshirt.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/grey-crew-sweatshirt-navy.svg"
+      },
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/grey-crew-sweatshirt-white.svg"
+      }
+    ]
+  },
+  {
+    "id": "p24",
+    "slug": "black-print-sweatshirt",
+    "name": "Black Print Sweatshirt",
+    "category": "sweatshirts",
+    "color": "Black",
+    "price": 1199,
+    "mrp": 1699,
+    "tags": [
+      "print",
+      "new"
+    ],
+    "stock": {
+      "S": 3,
+      "M": 5,
+      "L": 5,
+      "XL": 1
+    },
+    "imageUrl": "/images/products/black-print-sweatshirt.svg",
+    "imagePrompt": "black sweatshirt with white star artwork",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/black-print-sweatshirt.svg"
+      },
+      {
+        "name": "Red",
+        "hex": "#8f2225",
+        "imageUrl": "/images/products/black-print-sweatshirt-red.svg"
+      },
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/black-print-sweatshirt-cream.svg"
+      }
+    ]
+  },
+  {
+    "id": "p25",
+    "slug": "cream-sweatshirt",
+    "name": "Cream Sweatshirt",
+    "category": "sweatshirts",
+    "color": "Cream",
+    "price": 1049,
+    "mrp": 1499,
+    "tags": [],
+    "stock": {
+      "S": 0,
+      "M": 3,
+      "L": 5,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/cream-sweatshirt.svg",
+    "imagePrompt": "plain cream sweatshirt",
+    "colors": [
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/cream-sweatshirt.svg"
+      },
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/cream-sweatshirt-black.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/cream-sweatshirt-beige.svg"
+      }
+    ]
+  },
+  {
+    "id": "p26",
+    "slug": "black-long-sleeve",
+    "name": "Black Long Sleeve Tee",
+    "category": "long-sleeves",
+    "color": "Black",
+    "price": 699,
+    "mrp": 999,
+    "tags": [],
+    "stock": {
+      "S": 7,
+      "M": 9,
+      "L": 7,
+      "XL": 5
+    },
+    "imageUrl": "/images/products/black-long-sleeve.svg",
+    "imagePrompt": "black long sleeve tee",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/black-long-sleeve.svg"
+      },
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/black-long-sleeve-grey.svg"
+      },
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/black-long-sleeve-olive.svg"
+      }
+    ]
+  },
+  {
+    "id": "p27",
+    "slug": "olive-long-sleeve",
+    "name": "Olive Long Sleeve Tee",
+    "category": "long-sleeves",
+    "color": "Olive",
+    "price": 729,
+    "mrp": 1049,
+    "tags": [
+      "new"
+    ],
+    "stock": {
+      "S": 4,
+      "M": 6,
+      "L": 6,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/olive-long-sleeve.svg",
+    "imagePrompt": "olive long sleeve tee",
+    "colors": [
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/olive-long-sleeve.svg"
+      },
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/olive-long-sleeve-grey.svg"
+      },
+      {
+        "name": "Brown",
+        "hex": "#6d4b32",
+        "imageUrl": "/images/products/olive-long-sleeve-brown.svg"
+      }
+    ]
+  },
+  {
+    "id": "p28",
+    "slug": "sleeve-print-tee",
+    "name": "Sleeve Print Tee",
+    "category": "long-sleeves",
+    "color": "White",
+    "price": 799,
+    "mrp": 1099,
+    "tags": [
+      "print"
+    ],
+    "stock": {
+      "S": 3,
+      "M": 5,
+      "L": 4,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/sleeve-print-tee.svg",
+    "imagePrompt": "white long sleeve tee with sleeve lettering shapes",
+    "colors": [
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/sleeve-print-tee.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/sleeve-print-tee-beige.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/sleeve-print-tee-navy.svg"
+      }
+    ]
+  },
+  {
+    "id": "p29",
+    "slug": "white-rib-tank",
+    "name": "White Rib Tank",
+    "category": "tank-tops",
+    "color": "White",
+    "price": 349,
+    "mrp": 499,
+    "tags": [],
+    "stock": {
+      "S": 8,
+      "M": 10,
+      "L": 8,
+      "XL": 6
+    },
+    "imageUrl": "/images/products/white-rib-tank.svg",
+    "imagePrompt": "white ribbed tank top",
+    "colors": [
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/white-rib-tank.svg"
+      },
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/white-rib-tank-olive.svg"
+      },
+      {
+        "name": "Red",
+        "hex": "#8f2225",
+        "imageUrl": "/images/products/white-rib-tank-red.svg"
+      }
+    ]
+  },
+  {
+    "id": "p30",
+    "slug": "black-gym-tank",
+    "name": "Black Gym Tank",
+    "category": "tank-tops",
+    "color": "Black",
+    "price": 399,
+    "mrp": 599,
+    "tags": [
+      "bestseller"
+    ],
+    "stock": {
+      "S": 5,
+      "M": 8,
+      "L": 8,
+      "XL": 4
+    },
+    "imageUrl": "/images/products/black-gym-tank.svg",
+    "imagePrompt": "black athletic tank top",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/black-gym-tank.svg"
+      },
+      {
+        "name": "Brown",
+        "hex": "#6d4b32",
+        "imageUrl": "/images/products/black-gym-tank-brown.svg"
+      },
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/black-gym-tank-white.svg"
+      }
+    ]
+  },
+  {
+    "id": "p31",
+    "slug": "washed-print-tank",
+    "name": "Washed Print Tank",
+    "category": "tank-tops",
+    "color": "Grey",
+    "price": 449,
+    "mrp": 649,
+    "tags": [
+      "print"
+    ],
+    "stock": {
+      "S": 0,
+      "M": 0,
+      "L": 0,
+      "XL": 0
+    },
+    "imageUrl": "/images/products/washed-print-tank.svg",
+    "imagePrompt": "washed grey tank with abstract print",
+    "colors": [
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/washed-print-tank.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/washed-print-tank-navy.svg"
+      },
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/washed-print-tank-white.svg"
+      }
+    ]
+  },
+  {
+    "id": "p32",
+    "slug": "black-joggers",
+    "name": "Black Joggers",
+    "category": "joggers",
+    "color": "Black",
+    "price": 999,
+    "mrp": 1499,
+    "tags": [
+      "bestseller"
+    ],
+    "stock": {
+      "S": 5,
+      "M": 9,
+      "L": 9,
+      "XL": 5
+    },
+    "imageUrl": "/images/products/black-joggers.svg",
+    "imagePrompt": "black cotton joggers",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/black-joggers.svg"
+      },
+      {
+        "name": "Red",
+        "hex": "#8f2225",
+        "imageUrl": "/images/products/black-joggers-red.svg"
+      },
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/black-joggers-cream.svg"
+      }
+    ]
+  },
+  {
+    "id": "p33",
+    "slug": "grey-joggers",
+    "name": "Grey Joggers",
+    "category": "joggers",
+    "color": "Grey",
+    "price": 949,
+    "mrp": 1399,
+    "tags": [],
+    "stock": {
+      "S": 3,
+      "M": 7,
+      "L": 6,
+      "XL": 3
+    },
+    "imageUrl": "/images/products/grey-joggers.svg",
+    "imagePrompt": "grey cotton joggers",
+    "colors": [
+      {
+        "name": "Grey",
+        "hex": "#9a9a9a",
+        "imageUrl": "/images/products/grey-joggers.svg"
+      },
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/grey-joggers-black.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/grey-joggers-beige.svg"
+      }
+    ]
+  },
+  {
+    "id": "p34",
+    "slug": "cargo-joggers",
+    "name": "Cargo Joggers",
+    "category": "joggers",
+    "color": "Olive",
+    "price": 1199,
+    "mrp": 1699,
+    "tags": [
+      "new"
+    ],
+    "stock": {
+      "S": 2,
+      "M": 5,
+      "L": 5,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/cargo-joggers.svg",
+    "imagePrompt": "olive cargo joggers",
+    "colors": [
+      {
+        "name": "Olive",
+        "hex": "#6b6f3c",
+        "imageUrl": "/images/products/cargo-joggers.svg"
+      },
+      {
+        "name": "White",
+        "hex": "#ffffff",
+        "imageUrl": "/images/products/cargo-joggers-white.svg"
+      },
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/cargo-joggers-beige.svg"
+      }
+    ]
+  },
+  {
+    "id": "p35",
+    "slug": "graffiti-graphic-tee",
+    "name": "Graffiti Graphic Tee",
+    "category": "graphic-tees",
+    "color": "Black",
+    "price": 799,
+    "mrp": 1199,
+    "tags": [
+      "print",
+      "new"
+    ],
+    "stock": {
+      "S": 3,
+      "M": 6,
+      "L": 6,
+      "XL": 3
+    },
+    "imageUrl": "/images/products/graffiti-graphic-tee.svg",
+    "imagePrompt": "black tee with abstract graffiti shapes",
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#141414",
+        "imageUrl": "/images/products/graffiti-graphic-tee.svg"
+      },
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/graffiti-graphic-tee-cream.svg"
+      },
+      {
+        "name": "Brown",
+        "hex": "#6d4b32",
+        "imageUrl": "/images/products/graffiti-graphic-tee-brown.svg"
+      }
+    ]
+  },
+  {
+    "id": "p36",
+    "slug": "beige-pocket-polo",
+    "name": "Beige Pocket Polo",
+    "category": "polos",
+    "color": "Beige",
+    "price": 899,
+    "mrp": 1299,
+    "tags": [],
+    "stock": {
+      "S": 4,
+      "M": 5,
+      "L": 5,
+      "XL": 2
+    },
+    "imageUrl": "/images/products/beige-pocket-polo.svg",
+    "imagePrompt": "beige polo with chest pocket",
+    "colors": [
+      {
+        "name": "Beige",
+        "hex": "#ddceb4",
+        "imageUrl": "/images/products/beige-pocket-polo.svg"
+      },
+      {
+        "name": "Cream",
+        "hex": "#efe7d7",
+        "imageUrl": "/images/products/beige-pocket-polo-cream.svg"
+      },
+      {
+        "name": "Navy",
+        "hex": "#20283f",
+        "imageUrl": "/images/products/beige-pocket-polo-navy.svg"
+      }
+    ]
+  }
 ]

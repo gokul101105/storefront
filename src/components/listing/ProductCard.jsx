@@ -2,18 +2,7 @@ import { Link } from 'react-router-dom'
 import ImageWithFallback from '../shared/ImageWithFallback'
 import { formatPrice, percentOff } from '../../lib/format'
 import { isSoldOut, isNew } from '../../services/productService'
-
-const SWATCHES = {
-  Black: '#141414',
-  White: '#ffffff',
-  Grey: '#9a9a9a',
-  Cream: '#efe7d7',
-  Beige: '#ddceb4',
-  Olive: '#6b6f3c',
-  Brown: '#6d4b32',
-  Navy: '#20283f',
-  Red: '#8f2225',
-}
+import { SWATCH_HEX } from '../../lib/swatches'
 
 export default function ProductCard({ product }) {
   const soldOut = isSoldOut(product)
@@ -41,8 +30,10 @@ export default function ProductCard({ product }) {
           </>
         )}
       </div>
-      <div className="swatches" aria-label={`Colour: ${product.color}`}>
-        <i title={product.color} aria-hidden="true" style={{ background: SWATCHES[product.color] ?? '#ccc' }} />
+      <div className="swatches" aria-label={`Colours: ${(product.colors ?? [{ name: product.color }]).map((c) => c.name).join(', ')}`}>
+        {(product.colors ?? [{ name: product.color, hex: SWATCH_HEX[product.color] }]).map((c) => (
+          <i key={c.name} title={c.name} aria-hidden="true" style={{ background: c.hex ?? SWATCH_HEX[c.name] ?? '#ccc' }} />
+        ))}
       </div>
     </article>
   )

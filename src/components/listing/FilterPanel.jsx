@@ -1,5 +1,7 @@
 import { SlidersHorizontal } from 'lucide-react'
 import { getCategories } from '../../services/categoryService'
+import { getPriceBounds } from '../../services/productService'
+import { formatPrice } from '../../lib/format'
 
 const SIZES = ['S', 'M', 'L', 'XL']
 const TAGS = [
@@ -11,6 +13,9 @@ const TAGS = [
 // Filter values live in the URL; this panel only reads them and reports changes.
 export default function FilterPanel({ filters, onChange, onClear, colors, open, onToggle }) {
   const categories = getCategories()
+  const bounds = getPriceBounds()
+  const minPrice = filters.minPrice ? Number(filters.minPrice) : bounds.min
+  const maxPrice = filters.maxPrice ? Number(filters.maxPrice) : bounds.max
 
   function set(key, value) {
     onChange({ ...filters, [key]: value || undefined })
@@ -79,22 +84,24 @@ export default function FilterPanel({ filters, onChange, onClear, colors, open, 
           <label>
             Min
             <input
-              type="number"
-              min="0"
-              inputMode="numeric"
-              value={filters.minPrice ?? ''}
-              onChange={(e) => set('minPrice', e.target.value)}
+              type="range"
+              min={bounds.min}
+              max={bounds.max}
+              value={Math.min(minPrice, maxPrice)}
+              onChange={(e) => set('minPrice', Math.min(Number(e.target.value), maxPrice))}
             />
+            <span className="price-range-value">{formatPrice(minPrice)}</span>
           </label>
           <label>
             Max
             <input
-              type="number"
-              min="0"
-              inputMode="numeric"
-              value={filters.maxPrice ?? ''}
-              onChange={(e) => set('maxPrice', e.target.value)}
+              type="range"
+              min={bounds.min}
+              max={bounds.max}
+              value={Math.max(maxPrice, minPrice)}
+              onChange={(e) => set('maxPrice', Math.max(Number(e.target.value), minPrice))}
             />
+            <span className="price-range-value">{formatPrice(maxPrice)}</span>
           </label>
         </fieldset>
       </div>

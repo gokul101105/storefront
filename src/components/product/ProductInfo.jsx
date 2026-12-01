@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import { formatPrice, percentOff } from '../../lib/format'
 import { isSoldOut } from '../../services/productService'
 import SizeSelector from './SizeSelector'
+import ColorSelector from './ColorSelector'
 import QuantityStepper from './QuantityStepper'
 import SizeChartModal from './SizeChartModal'
 import { useCartStore } from '../../store/cartStore'
 import { useToastStore } from '../../store/toastStore'
 
-export default function ProductInfo({ product }) {
+export default function ProductInfo({ product, colors = [], colorName, onColorChange }) {
   const [size, setSize] = useState(null)
   const [qty, setQty] = useState(1)
   const [chartOpen, setChartOpen] = useState(false)
@@ -31,7 +32,7 @@ export default function ProductInfo({ product }) {
     <div className="detail-copy">
       <h1>{product.name}</h1>
       <p className="detail-meta">
-        {product.color} · {product.category.replace(/-/g, ' ')}
+        {colorName ?? product.color} · {product.category.replace(/-/g, ' ')}
       </p>
 
       <div className="price">
@@ -51,6 +52,7 @@ export default function ProductInfo({ product }) {
       ) : (
         <>
           <p>Printed on heavyweight cotton and built for everyday wear.</p>
+          <ColorSelector colors={colors} value={colorName} onChange={onColorChange} />
           <SizeSelector
             stock={product.stock}
             value={size}
