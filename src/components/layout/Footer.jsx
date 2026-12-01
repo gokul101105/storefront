@@ -1,68 +1,62 @@
 import { Link } from 'react-router-dom'
+import { AtSign, MessageCircle } from 'lucide-react'
+import Wordmark from '../shared/Wordmark'
+import { getNavLinks } from '../../lib/navLinks'
 
-const shopLinks = [
-  { to: '/shop', label: 'Shop All' },
-  { to: '/categories', label: 'Categories' },
-  { to: '/collections', label: 'Collections' },
-  { to: '/custom', label: 'Custom T-shirts' },
-]
+const COPYRIGHT_YEAR = new Date().getFullYear()
 
-const supportLinks = [
-  { to: '/pages/faq', label: 'FAQ' },
-  { to: '/pages/shipping', label: 'Shipping' },
-  { to: '/pages/returns', label: 'Returns' },
-  { to: '/contact', label: 'Contact' },
-]
-
-const legalLinks = [
-  { to: '/pages/about', label: 'About' },
-  { to: '/pages/privacy', label: 'Privacy' },
-  { to: '/pages/terms', label: 'Terms' },
+const policies = [
+  ['Shipping Policy', 'shipping'],
+  ['Return and Refund Policy', 'returns'],
+  ['Privacy Policy', 'privacy'],
+  ['Terms and Conditions', 'terms'],
 ]
 
 export default function Footer() {
+  const shopLinks = getNavLinks().slice(1)
+
   return (
-    <footer className="bg-footer text-white">
-      <div className="content-width grid grid-cols-1 md:grid-cols-4 gap-10 px-4 py-14">
+    <footer>
+      <div className="footer-grid">
         <div>
-          <p className="font-display uppercase text-2xl font-extrabold mb-2">The Dripp Store</p>
-          <p className="text-sm text-white/60">Premium streetwear for wherever the day takes you.</p>
+          <Wordmark />
+          <p>
+            Printed tees and everyday streetwear.
+            <br />
+            Made for your individual style.
+          </p>
+          <Link to="/pages/about">About Us</Link>
         </div>
-
-        <FooterColumn title="Shop" links={shopLinks} />
-        <FooterColumn title="Customer Support" links={supportLinks} />
-
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[2px] mb-4">Social</p>
-          <div className="flex flex-col gap-2 text-sm text-white/80">
-            <span>Instagram</span>
-            <span>Twitter</span>
-            <span>YouTube</span>
-          </div>
-          <div className="flex flex-col gap-2 text-sm text-white/60 mt-6">
-            {legalLinks.map((l) => (
-              <Link key={l.to} to={l.to}>
-                {l.label}
-              </Link>
-            ))}
-          </div>
+          <h3>Shop</h3>
+          {shopLinks.map(([name, url]) => (
+            <Link key={url} to={url}>
+              {name}
+            </Link>
+          ))}
+          <Link to="/collections">Collections</Link>
+        </div>
+        <div>
+          <h3>Customer support</h3>
+          <Link to="/contact">Contact Us</Link>
+          <Link to="/pages/faq">FAQ</Link>
+          {policies.map(([name, slug]) => (
+            <Link key={slug} to={`/pages/${slug}`}>
+              {name}
+            </Link>
+          ))}
+        </div>
+        <div>
+          <h3>Social</h3>
+          <span>
+            <AtSign size={16} aria-hidden="true" /> Instagram
+          </span>
+          <span>
+            <MessageCircle size={16} aria-hidden="true" /> WhatsApp
+          </span>
         </div>
       </div>
+      <div className="copyright">© {COPYRIGHT_YEAR} The Dripp Store</div>
     </footer>
-  )
-}
-
-function FooterColumn({ title, links }) {
-  return (
-    <div>
-      <p className="text-[11px] font-bold uppercase tracking-[2px] mb-4">{title}</p>
-      <div className="flex flex-col gap-2 text-sm text-white/80">
-        {links.map((l) => (
-          <Link key={l.to} to={l.to}>
-            {l.label}
-          </Link>
-        ))}
-      </div>
-    </div>
   )
 }

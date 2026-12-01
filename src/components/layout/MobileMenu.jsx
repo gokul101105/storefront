@@ -1,50 +1,61 @@
-import { useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
-import { getCategories } from '../../services/categoryService'
+import { getNavLinks } from '../../lib/navLinks'
+import { useAuthStore } from '../../store/authStore'
 
 export default function MobileMenu({ open, onClose }) {
-  const location = useLocation()
-  const categories = getCategories()
+  const ref = useRef(null)
+  const links = getNavLinks()
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
 
   useEffect(() => {
-    onClose()
-  }, [location.pathname])
-
-  useEffect(() => {
-    function handleKey(e) {
-      if (e.key === 'Escape') onClose()
+    if (!open) return
+    const el = ref.current
+    el.showModal()
+    const original = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      el.close()
+      document.body.style.overflow = original
     }
-    document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
-  }, [onClose])
+  }, [open])
 
   if (!open) return null
 
-  const links = [
-    { to: '/', label: 'Home' },
-    { to: '/shop', label: 'Shop All' },
-    ...categories.map((c) => ({ to: `/shop?category=${c.slug}`, label: c.name })),
-    { to: '/custom', label: 'Custom T-shirts' },
-    { to: '/categories', label: 'All Categories' },
-    { to: '/collections', label: 'All Collections' },
-  ]
-
   return (
-    <div className="fixed inset-0 z-50 md:hidden">
-      <div className="absolute inset-0 bg-ink/60" onClick={onClose} />
-      <div className="absolute left-0 top-0 h-full w-72 bg-white p-6 overflow-y-auto">
-        <button aria-label="Close menu" onClick={onClose} className="mb-6">
-          <X size={24} strokeWidth={1.5} />
+    <dialog
+      ref={ref}
+      className="drawer"
+      aria-modal="true"
+      aria-labelledby="menu-title"
+      onCancel={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div className="dialog-head">
+        <h2 id="menu-title">Menu</h2>
+        <button className="icon" type="button" autoFocus aria-label="Close" onClick={onClose}>
+          <X aria-hidden="true" />
         </button>
-        <nav className="flex flex-col gap-4">
-          {links.map((link) => (
-            <Link key={link.label} to={link.to} className="text-sm font-bold uppercase">
-              {link.label}
-            </Link>
-          ))}
-        </nav>
       </div>
-    </div>
+      <nav className="menu-links">
+        {links.map(([name, url]) => (
+          <Link key={url} to={url} onClick={onClose}>
+            {name}
+          </Link>
+        ))}
+        <Link to="/categories" onClick={onClose}>
+          All Categories
+        </Link>
+        <Link to="/collections" onClick={onClose}>
+          All Collections
+        </Link>
+        <Link to={isLoggedIn ? '/account' : '/login'} onClick={onClose}>
+          Account
+        </Link>
+      </nav>
+    </dialog>
   )
 }

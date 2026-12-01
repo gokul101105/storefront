@@ -1,45 +1,37 @@
 import { useState } from 'react'
 
-const RATIOS = {
-  square: 'aspect-square',
-  near_square: 'aspect-[1/0.98]',
-  '4/5': 'aspect-[4/5]',
-  '4/3': 'aspect-[4/3]',
-  '16/9': 'aspect-video',
-  wide: 'aspect-[16/6]',
-}
-
+// Every image comes from a URL field in JSON; a failed load falls back to a
+// neutral placeholder so a broken path never leaves an empty hole in the grid.
 export default function ImageWithFallback({
   src,
   alt,
-  ratio = 'square',
-  objectPosition,
   className = '',
-  imgClassName = '',
+  objectPosition,
+  loading = 'lazy',
+  width,
+  height,
 }) {
   const [failed, setFailed] = useState(false)
 
   if (failed || !src) {
     return (
-      <div
-        role="img"
-        aria-label={alt}
-        className={`bg-backdrop flex items-center justify-center text-muted text-xs ${RATIOS[ratio]} ${className}`}
-      >
+      <span className={`cart-image-placeholder ${className}`.trim()} role="img" aria-label={alt}>
         Image unavailable
-      </div>
+      </span>
     )
   }
 
   return (
-    <div className={`bg-backdrop overflow-hidden ${RATIOS[ratio]} ${className}`}>
-      <img
-        src={src}
-        alt={alt}
-        onError={() => setFailed(true)}
-        style={objectPosition ? { objectPosition } : undefined}
-        className={`object-cover w-full h-full ${imgClassName}`}
-      />
-    </div>
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={loading}
+      decoding="async"
+      onError={() => setFailed(true)}
+      style={objectPosition ? { objectPosition } : undefined}
+      className={className}
+    />
   )
 }

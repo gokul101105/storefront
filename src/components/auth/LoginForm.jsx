@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import Button from '../shared/Button'
 import { useAuthStore } from '../../store/authStore'
 
 export default function LoginForm() {
@@ -28,11 +27,11 @@ export default function LoginForm() {
   function handleOtpSubmit(e) {
     e.preventDefault()
     if (!/^\d{6}$/.test(otp)) {
-      setError('Enter the 6-digit OTP')
+      setError('Enter the 6-digit code')
       return
     }
     if (!verifyOtp(otp)) {
-      setError('Incorrect OTP. Use 123456 for this demo.')
+      setError('That code is incorrect. Use 123456 for this demo.')
       return
     }
     navigate(from, { replace: true })
@@ -40,36 +39,58 @@ export default function LoginForm() {
 
   if (step === 'otp') {
     return (
-      <form onSubmit={handleOtpSubmit} className="flex flex-col gap-4 max-w-sm">
-        <p className="text-sm text-muted">OTP sent to {phone}. Use 123456 for this demo.</p>
-        <input
-          type="text"
-          inputMode="numeric"
-          maxLength={6}
-          value={otp}
-          onChange={(e) => setOtp(e.target.value)}
-          placeholder="6-digit OTP"
-          className="border border-border px-3 py-2 text-sm"
-        />
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <Button type="submit">Verify OTP</Button>
+      <form className="otp-form" onSubmit={handleOtpSubmit}>
+        <label>
+          Verification code
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            autoComplete="one-time-code"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+          />
+          <small>Sent to {phone}. Use 123456 for this demo.</small>
+        </label>
+        {error && <span className="field-error">{error}</span>}
+        <div className="otp-actions">
+          <button className="button" type="submit">
+            Verify and continue
+          </button>
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => {
+              setStep('phone')
+              setOtp('')
+              setError(null)
+            }}
+          >
+            Change number
+          </button>
+        </div>
       </form>
     )
   }
 
   return (
-    <form onSubmit={handlePhoneSubmit} className="flex flex-col gap-4 max-w-sm">
-      <input
-        type="tel"
-        inputMode="numeric"
-        maxLength={10}
-        value={phone}
-        onChange={(e) => setPhone(e.target.value)}
-        placeholder="10-digit mobile number"
-        className="border border-border px-3 py-2 text-sm"
-      />
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <Button type="submit">Send OTP</Button>
+    <form className="otp-form" onSubmit={handlePhoneSubmit}>
+      <label>
+        Mobile number
+        <input
+          type="tel"
+          inputMode="numeric"
+          maxLength={10}
+          autoComplete="tel-national"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+        />
+        <small>We send a 6-digit code to this number.</small>
+      </label>
+      {error && <span className="field-error">{error}</span>}
+      <button className="button" type="submit">
+        Send code
+      </button>
     </form>
   )
 }

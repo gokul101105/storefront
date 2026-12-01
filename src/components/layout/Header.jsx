@@ -1,32 +1,39 @@
-import { Link } from 'react-router-dom'
-import { User, ShoppingBag, Menu } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
+import { UserRound, ShoppingBag, Menu } from 'lucide-react'
 import SearchBar from './SearchBar'
+import NavBar from './NavBar'
+import Wordmark from '../shared/Wordmark'
+import { useAuthStore } from '../../store/authStore'
 
-export default function Header({ cartCount, onMenuClick }) {
+export default function Header({ cartCount = 0, onMenuClick }) {
+  // Fails closed: without a session the account icon points at sign-in.
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
+  const accountPath = isLoggedIn ? '/account' : '/login'
+
   return (
-    <header className="w-full flex items-center gap-4 px-6 py-4">
-      <button className="md:hidden" aria-label="Open menu" onClick={onMenuClick}>
-        <Menu size={24} strokeWidth={1.5} />
-      </button>
-
-      <Link to="/" className="font-display uppercase text-4xl font-extrabold shrink-0">
-        The Dripp Store
-      </Link>
-
-      <SearchBar className="flex-1 hidden md:flex max-w-md mx-auto" />
-
-      <div className="flex items-center gap-4 shrink-0">
-        <Link to="/account" aria-label="Account">
-          <User size={22} strokeWidth={1.5} />
+    <header>
+      <div className="header-inner">
+        <button className="icon mobile-menu" type="button" aria-label="Open navigation" onClick={onMenuClick}>
+          <Menu aria-hidden="true" />
+        </button>
+        <Link to="/" aria-label="The Dripp Store home">
+          <Wordmark />
         </Link>
-        <Link to="/cart" aria-label="Cart" className="relative">
-          <ShoppingBag size={22} strokeWidth={1.5} />
-          {cartCount > 0 && (
-            <span className="absolute -top-2 -right-2 bg-ink text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
-              {cartCount}
-            </span>
-          )}
-        </Link>
+        <SearchBar id="header-search" label="Search products" />
+        <div className="actions">
+          <NavLink className="icon account" aria-label="Account" to={accountPath}>
+            <UserRound aria-hidden="true" />
+          </NavLink>
+          <Link to="/cart" className="bag icon" aria-label={`Shopping bag, ${cartCount} items`}>
+            <ShoppingBag aria-hidden="true" />
+            <b aria-hidden="true">{cartCount}</b>
+          </Link>
+        </div>
+      </div>
+      <NavBar />
+      {/* Mobile keeps the search inline beneath the brand row. */}
+      <div className="header-search-row">
+        <SearchBar id="header-search-mobile" label="Search products" />
       </div>
     </header>
   )

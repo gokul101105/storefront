@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import FilterPanel from '../components/listing/FilterPanel'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import FilterPanel, { FilterToggle } from '../components/listing/FilterPanel'
 import SortSelect from '../components/listing/SortSelect'
 import ProductGrid from '../components/listing/ProductGrid'
+import { getCategories } from '../services/categoryService'
 import {
   getProducts,
   filterProducts,
@@ -14,8 +15,9 @@ const PER_PAGE = 12
 
 export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const allProducts = getProducts()
-  const colors = useMemo(() => [...new Set(allProducts.map((p) => p.color))], [allProducts])
+  const colors = useMemo(() => [...new Set(allProducts.map((p) => p.color))].sort(), [allProducts])
 
   const filters = {
     category: searchParams.get('category') || undefined,
@@ -28,6 +30,8 @@ export default function Shop() {
   }
   const sort = searchParams.get('sort') || 'newest'
   const page = Number(searchParams.get('page') || 1)
+  const activeCategory = getCategories().find((c) => c.slug === filters.category)
+  const hasFilters = Object.entries(filters).some(([key, value]) => key !== 'q' && value)
 
   const filtered = filterProducts(allProducts, filters)
   const sorted = sortProducts(filtered, sort)
@@ -41,47 +45,53 @@ export default function Shop() {
     setSearchParams(params)
   }
 
-  function handleFilterChange(nextFilters) {
-    updateParams({ ...nextFilters, sort, q: filters.q })
-  }
-
-  function handleClear() {
-    updateParams({ q: filters.q })
-  }
-
-  function handleSortChange(nextSort) {
-    updateParams({ ...filters, sort: nextSort })
-  }
-
-  function goToPage(nextPage) {
-    updateParams({ ...filters, sort, page: String(nextPage) })
-  }
-
   return (
-    <div className="content-width px-4 py-10 flex gap-8">
-      <FilterPanel filters={filters} onChange={handleFilterChange} onClear={handleClear} colors={colors} />
+    <div className="wrap shop-page">
+      <p className="crumb">
+        <Link to="/">Home</Link> / {activeCategory ? activeCategory.name : 'Shop All'}
+      </p>
+      <h1 className="storefront-title shop-title">
+        {filters.q ? `Results for “${filters.q}”` : activeCategory ? activeCategory.name : 'Shop All'}
+      </h1>
 
-      <div className="flex-1">
-        <div className="flex items-center justify-between mb-6">
-          <p className="text-sm text-muted">{filtered.length} products</p>
-          <SortSelect value={sort} onChange={handleSortChange} />
+      <div className="shop-layout">
+        <div className="shop-toolbar">
+          <div className="shop-toolbar-start">
+            <FilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((v) => !v)} />
+            <p className="shop-count">
+              {filtered.length} product{filtered.length === 1 ? '' : 's'}
+            </p>
+          </div>
+          <SortSelect value={sort} onChange={(nextSort) => updateParams({ ...filters, sort: nextSort })} />
         </div>
 
-        <ProductGrid products={items} />
+        <FilterPanel
+          filters={filters}
+          colors={colors}
+          open={filtersOpen}
+          onToggle={filtersOpen ? () => setFiltersOpen(false) : undefined}
+          onChange={(nextFilters) => updateParams({ ...nextFilters, sort, q: filters.q })}
+          onClear={() => updateParams({ q: filters.q })}
+        />
 
-        {totalPages > 1 && (
-          <div className="flex justify-center gap-2 mt-10">
-            {Array.from({ length: totalPages }).map((_, i) => (
-              <button
-                key={i}
-                onClick={() => goToPage(i + 1)}
-                className={`w-9 h-9 text-sm border border-border ${page === i + 1 ? 'bg-ink text-white' : ''}`}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="shop-listing">
+          <ProductGrid products={items} filtered={hasFilters || Boolean(filters.q)} />
+
+          {totalPages > 1 && (
+            <nav className="pagination" aria-label="Pagination">
+              {Array.from({ length: totalPages }, (_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-current={page === i + 1 ? 'page' : undefined}
+                  onClick={() => updateParams({ ...filters, sort, page: String(i + 1) })}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </nav>
+          )}
+        </div>
       </div>
     </div>
   )

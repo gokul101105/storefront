@@ -4,13 +4,18 @@ import { formatPrice, formatDate } from '../../lib/format'
 
 export default function OrderCard({ order }) {
   return (
-    <Link to={`/account/orders/${order.orderId}`} className="block border border-border px-4 py-4">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-bold">{order.orderId}</span>
+    <article className="order-card">
+      <div className="order-card-head">
+        <h3>{order.orderId}</h3>
         <StatusBadge status={order.status} />
       </div>
-      <p className="text-xs text-muted mb-2">{formatDate(order.placedAt)}</p>
-      <p className="text-sm font-bold">{formatPrice(order.total)}</p>
-    </Link>
+      <p>
+        Placed {formatDate(order.placedAt)} · {order.items.length} item
+        {order.items.length === 1 ? '' : 's'} · {formatPrice(order.total)}
+      </p>
+      <Link className="text-link" to={`/account/orders/${order.orderId}`}>
+        View order
+      </Link>
+    </article>
   )
 }

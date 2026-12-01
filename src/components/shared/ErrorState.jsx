@@ -1,11 +1,13 @@
-import Button from './Button'
-
-export default function ErrorState({ retry }) {
+export default function ErrorState({ message = 'Please try again.', retry }) {
   return (
-    <div className="bg-surface text-center py-20 px-6">
-      <h3 className="font-display uppercase text-3xl font-extrabold mb-2">Something went wrong</h3>
-      <p className="text-muted mb-6">Please try again.</p>
-      {retry && <Button onClick={retry}>Retry</Button>}
+    <div className="catalogue-state" role="alert">
+      <h2>Something went wrong</h2>
+      <p>{message}</p>
+      {retry && (
+        <button className="button" type="button" onClick={retry}>
+          Try again
+        </button>
+      )}
     </div>
   )
 }

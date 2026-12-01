@@ -1,6 +1,8 @@
-export default function Eyebrow({ text, className = '' }) {
+export default function Eyebrow({ text, dark = false }) {
   if (!text) return null
   return (
-    <p className={`text-[11px] font-bold uppercase tracking-[2px] ${className}`}>{text}</p>
+    <div className={dark ? 'eyebrow dark' : 'eyebrow'}>
+      <span /> {text}
+    </div>
   )
 }

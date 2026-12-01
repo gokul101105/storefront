@@ -4,28 +4,28 @@ import { useToastStore } from '../../store/toastStore'
 export default function OrderActions({ order, onUpdated }) {
   const showToast = useToastStore((s) => s.showToast)
 
-  function handleCancel() {
-    const updated = updateOrderStatus(order.orderId, 'CANCELLED')
-    showToast('Order cancelled')
+  function apply(status, message) {
+    const updated = updateOrderStatus(order.orderId, status)
+    showToast(message)
     onUpdated(updated)
   }
 
-  function handleReturn() {
-    const updated = updateOrderStatus(order.orderId, 'RETURN_REQUESTED')
-    showToast('Return requested')
-    onUpdated(updated)
-  }
+  if (order.status !== 'PLACED' && order.status !== 'DELIVERED') return null
 
   return (
-    <div className="flex gap-3 mt-4">
+    <div className="address-actions">
       {order.status === 'PLACED' && (
-        <button onClick={handleCancel} className="text-sm font-bold underline">
-          Cancel Order
+        <button className="button secondary" type="button" onClick={() => apply('CANCELLED', 'Order cancelled')}>
+          Cancel order
         </button>
       )}
       {order.status === 'DELIVERED' && (
-        <button onClick={handleReturn} className="text-sm font-bold underline">
-          Return Order
+        <button
+          className="button secondary"
+          type="button"
+          onClick={() => apply('RETURN_REQUESTED', 'Return requested')}
+        >
+          Request a return
         </button>
       )}
     </div>

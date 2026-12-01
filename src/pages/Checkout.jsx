@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { getCartTotals } from '../lib/cartTotals'
@@ -9,7 +9,6 @@ import AddressCard from '../components/checkout/AddressCard'
 import AddressForm from '../components/checkout/AddressForm'
 import CheckoutSummary from '../components/checkout/CheckoutSummary'
 import DemoPayment from '../components/checkout/DemoPayment'
-import EmptyState from '../components/shared/EmptyState'
 
 export default function Checkout() {
   const items = useCartStore((s) => s.items)
@@ -24,15 +23,25 @@ export default function Checkout() {
 
   const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode)
 
-  if (!isLoggedIn) {
-    navigate('/login', { state: { from: '/checkout' } })
-    return null
-  }
+  // Guests may use the bag; sign-in is required only here.
+  useEffect(() => {
+    if (!isLoggedIn) navigate('/login', { state: { from: '/checkout' }, replace: true })
+  }, [isLoggedIn, navigate])
+
+  if (!isLoggedIn) return null
 
   if (lines.length === 0) {
     return (
-      <div className="content-width px-4 py-20">
-        <EmptyState title="Your cart is empty" text="Add products before checking out." />
+      <div className="wrap inner">
+        <div className="empty">
+          <h2>Your bag is empty</h2>
+          <p>Add products to your bag before checking out.</p>
+          <div className="bag-actions">
+            <Link className="button" to="/shop">
+              Continue shopping
+            </Link>
+          </div>
+        </div>
       </div>
     )
   }
@@ -49,13 +58,19 @@ export default function Checkout() {
       orderId: `ORD${Date.now()}`,
       status: success ? 'PLACED' : 'FAILED',
       placedAt: new Date().toISOString(),
-      items: lines.map(({ item, product }) => ({ productId: product.id, size: item.size, qty: item.qty, price: product.price })),
+      items: lines.map(({ item, product }) => ({
+        productId: product.id,
+        size: item.size,
+        qty: item.qty,
+        price: product.price,
+      })),
       subtotal,
       discount,
       shipping,
       total,
     }
 
+    // A failed payment keeps the bag exactly as it is.
     if (success) {
       createOrder(order)
       clearCart()
@@ -64,29 +79,38 @@ export default function Checkout() {
   }
 
   return (
-    <div className="content-width px-4 py-10 grid md:grid-cols-3 gap-10">
-      <div className="md:col-span-2">
-        <h1 className="font-display uppercase text-3xl font-extrabold mb-6">Checkout</h1>
+    <div className="wrap inner">
+      <h1>Checkout</h1>
+      <div className="checkout-grid">
+        <div>
+          <section>
+            <h2>Delivery address</h2>
+            <div className="saved-addresses">
+              {addresses.map((a) => (
+                <AddressCard key={a.id} address={a} selected={selectedId === a.id} onSelect={setSelectedId} />
+              ))}
+            </div>
+            {showForm ? (
+              <AddressForm onSave={handleSaveAddress} onCancel={() => setShowForm(false)} />
+            ) : (
+              <div className="address-actions">
+                <button type="button" className="text-link" onClick={() => setShowForm(true)}>
+                  Add a new address
+                </button>
+              </div>
+            )}
+          </section>
 
-        <h2 className="text-sm font-bold uppercase tracking-wide mb-3">Delivery Address</h2>
-        <div className="flex flex-col gap-3 mb-4">
-          {addresses.map((a) => (
-            <AddressCard key={a.id} address={a} selected={selectedId === a.id} onSelect={setSelectedId} />
-          ))}
+          <DemoPayment onSuccess={() => placeOrder(true)} onFailure={() => placeOrder(false)} />
         </div>
 
-        {showForm ? (
-          <AddressForm onSave={handleSaveAddress} onCancel={() => setShowForm(false)} />
-        ) : (
-          <button onClick={() => setShowForm(true)} className="text-sm font-bold underline">
-            Add new address
-          </button>
-        )}
-      </div>
-
-      <div>
-        <CheckoutSummary lines={lines} subtotal={subtotal} discount={discount} shipping={shipping} total={total} />
-        <DemoPayment onSuccess={() => placeOrder(true)} onFailure={() => placeOrder(false)} />
+        <CheckoutSummary
+          lines={lines}
+          subtotal={subtotal}
+          discount={discount}
+          shipping={shipping}
+          total={total}
+        />
       </div>
     </div>
   )

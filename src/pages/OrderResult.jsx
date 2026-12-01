@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useParams, useLocation, Link } from 'react-router-dom'
 import { createOrder, getOrderById } from '../services/orderService'
 import { useCartStore } from '../store/cartStore'
-import Button from '../components/shared/Button'
 import StatusBadge from '../components/account/StatusBadge'
+import EmptyState from '../components/shared/EmptyState'
+import { formatPrice } from '../lib/format'
 
 export default function OrderResult() {
   const { id } = useParams()
@@ -11,43 +12,70 @@ export default function OrderResult() {
   const clearCart = useCartStore((s) => s.clearCart)
   const [order, setOrder] = useState(location.state?.order ?? getOrderById(id))
 
-  function retrySuccess() {
-    const placed = { ...order, status: 'PLACED' }
-    createOrder(placed)
-    clearCart()
-    setOrder(placed)
-  }
-
   if (!order) {
     return (
-      <div className="content-width px-4 py-20 text-center">
-        <p className="text-muted">Order not found.</p>
+      <div className="wrap inner">
+        <EmptyState
+          title="Order not found"
+          text="We could not find that order."
+          action={
+            <Link className="button" to="/shop">
+              Continue shopping
+            </Link>
+          }
+        />
       </div>
     )
   }
 
   const success = order.status === 'PLACED'
 
-  return (
-    <div className="content-width px-4 py-20 text-center flex flex-col items-center gap-4">
-      <StatusBadge status={order.status} />
-      <h1 className="font-display uppercase text-4xl font-extrabold">
-        {success ? 'Order Placed' : 'Payment Failed'}
-      </h1>
-      <p className="text-muted">Order ID: {order.orderId}</p>
+  function simulateSuccess() {
+    const placed = { ...order, status: 'PLACED' }
+    createOrder(placed)
+    clearCart()
+    setOrder(placed)
+  }
 
-      {success ? (
-        <Link to="/account/orders">
-          <Button>View Orders</Button>
-        </Link>
-      ) : (
-        <div className="flex gap-3">
-          <Button onClick={retrySuccess}>Simulate Success</Button>
-          <Link to="/cart" className="min-h-[46px] px-6 flex items-center text-sm font-bold uppercase border border-ink hover:bg-ink hover:text-white transition-colors duration-150">
-            Back to Cart
-          </Link>
+  function simulateFailure() {
+    setOrder({ ...order, status: 'FAILED' })
+  }
+
+  return (
+    <div className="wrap inner">
+      <div className="result-page">
+        <StatusBadge status={order.status} />
+        <h1>{success ? 'Order placed' : 'Payment failed'}</h1>
+        <p>
+          Order {order.orderId} · {formatPrice(order.total)}
+        </p>
+        <p className="feature-note">
+          {success
+            ? 'This is a demo order. Nothing was charged and nothing ships.'
+            : 'Your bag has been kept so you can try again.'}
+        </p>
+        <div className="buy-actions">
+          {success ? (
+            <>
+              <Link className="button" to={`/account/orders/${order.orderId}`}>
+                Track this order
+              </Link>
+              <button className="button secondary" type="button" onClick={simulateFailure}>
+                Simulate failure
+              </button>
+            </>
+          ) : (
+            <>
+              <button className="button" type="button" onClick={simulateSuccess}>
+                Simulate success
+              </button>
+              <Link className="button secondary" to="/cart">
+                Back to bag
+              </Link>
+            </>
+          )}
         </div>
-      )}
+      </div>
     </div>
   )
 }

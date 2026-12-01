@@ -3,16 +3,33 @@ import ImageWithFallback from '../shared/ImageWithFallback'
 
 export default function ImageGallery({ images, alt }) {
   const [active, setActive] = useState(0)
-  const list = images.length ? images : ['']
+  const list = images.filter(Boolean)
+
+  if (list.length === 0) {
+    return <span className="cart-image-placeholder main-photo">Image unavailable</span>
+  }
 
   return (
     <div>
-      <ImageWithFallback src={list[active]} alt={alt} ratio="4/3" />
+      <ImageWithFallback
+        src={list[active]}
+        alt={alt}
+        className="main-photo"
+        loading="eager"
+        width="800"
+        height="600"
+      />
       {list.length > 1 && (
-        <div className="flex gap-2 mt-3">
+        <div className="thumbs">
           {list.map((src, i) => (
-            <button key={i} onClick={() => setActive(i)} className={`w-[65px] max-md:w-[52px] border ${active === i ? 'border-ink' : 'border-border'}`}>
-              <ImageWithFallback src={src} alt={`${alt} ${i + 1}`} ratio="4/3" />
+            <button
+              key={src}
+              type="button"
+              aria-pressed={active === i}
+              aria-label={`Show image ${i + 1}`}
+              onClick={() => setActive(i)}
+            >
+              <ImageWithFallback src={src} alt="" width="130" height="100" />
             </button>
           ))}
         </div>

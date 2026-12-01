@@ -1,13 +1,18 @@
-import Button from '../shared/Button'
-
 export default function DemoPayment({ onSuccess, onFailure }) {
   return (
-    <div className="flex flex-col gap-3 mt-6">
-      <p className="text-xs text-muted">Demo checkout. No real payment is taken.</p>
-      <Button onClick={onSuccess}>Simulate Success</Button>
-      <button onClick={onFailure} className="min-h-[46px] px-6 text-sm font-bold uppercase border border-ink hover:bg-ink hover:text-white transition-colors duration-150">
-        Simulate Failure
+    <fieldset className="payment-methods">
+      <legend>Payment</legend>
+      <p className="payment-disclosure">
+        This is a demo checkout. No real payment is taken and no card details are collected.
+      </p>
+      <button className="button" type="button" onClick={onSuccess}>
+        Simulate successful payment
       </button>
-    </div>
+      <div className="address-actions">
+        <button className="button secondary" type="button" onClick={onFailure}>
+          Simulate failed payment
+        </button>
+      </div>
+    </fieldset>
   )
 }

@@ -6,15 +6,15 @@ const OPTIONS = [
 
 export default function SortSelect({ value, onChange }) {
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label="Sort products"
-      className="border border-border px-3 py-2 text-sm"
-    >
-      {OPTIONS.map((o) => (
-        <option key={o.value} value={o.value}>{o.label}</option>
-      ))}
-    </select>
+    <div className="shop-sort">
+      <label htmlFor="shop-sort">Sort</label>
+      <select id="shop-sort" value={value} onChange={(e) => onChange(e.target.value)}>
+        {OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </div>
   )
 }

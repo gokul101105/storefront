@@ -2,8 +2,11 @@ import LoginForm from '../components/auth/LoginForm'
 
 export default function Login() {
   return (
-    <div className="content-width px-4 py-20">
-      <h1 className="font-display uppercase text-4xl font-extrabold mb-8">Login</h1>
+    <div className="narrow inner auth-page">
+      <h1>Sign in</h1>
+      <p className="auth-lede">
+        Sign in with your mobile number. We use a one-time code instead of a password.
+      </p>
       <LoginForm />
     </div>
   )

@@ -1,14 +1,18 @@
-export default function AddressCard({ address, selected, onSelect }) {
+export default function AddressCard({ address, selected, onSelect, name = 'address' }) {
   return (
-    <button
-      onClick={() => onSelect(address.id)}
-      className={`block w-full text-left border px-4 py-3 ${selected ? 'border-ink' : 'border-border'}`}
-    >
-      <p className="text-sm font-bold">{address.line1}</p>
-      <p className="text-sm text-muted">
-        {address.city}, {address.state} - {address.pincode}
-      </p>
-      {address.isDefault && <p className="text-xs font-bold uppercase mt-1">Default</p>}
-    </button>
+    <label className="radio saved-address">
+      <input
+        type="radio"
+        name={name}
+        checked={selected}
+        onChange={() => onSelect(address.id)}
+      />
+      <span>
+        <strong>{address.line1}</strong>
+        <br />
+        {address.city}, {address.state} − {address.pincode}
+        {address.isDefault && <small> · Default</small>}
+      </span>
+    </label>
   )
 }

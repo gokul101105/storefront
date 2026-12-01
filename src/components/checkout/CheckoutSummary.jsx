@@ -1,19 +1,23 @@
 import PriceSummary from '../cart/PriceSummary'
 import { formatPrice } from '../../lib/format'
 
-export default function CheckoutSummary({ lines, subtotal, discount, shipping, total }) {
+export default function CheckoutSummary({ lines, subtotal, discount, shipping, total, children }) {
   return (
-    <div>
-      <h2 className="font-display uppercase text-2xl font-extrabold mb-4">Order Summary</h2>
-      <div className="flex flex-col gap-2 mb-4">
-        {lines.map(({ item, product }) => (
-          <div key={`${item.productId}-${item.size}`} className="flex justify-between text-sm">
-            <span>{product.name} ({item.size}) x{item.qty}</span>
-            <span>{formatPrice(product.price * item.qty)}</span>
-          </div>
-        ))}
-      </div>
+    <aside className="summary">
+      <h2>Order summary</h2>
+      {lines.map(({ item, product }) => (
+        <div className="sum-row" key={`${item.productId}-${item.size}`}>
+          <span>
+            {product.name}
+            <small>
+              Size {item.size} · Qty {item.qty}
+            </small>
+          </span>
+          <span>{formatPrice(product.price * item.qty)}</span>
+        </div>
+      ))}
       <PriceSummary subtotal={subtotal} discount={discount} shipping={shipping} total={total} />
-    </div>
+      {children}
+    </aside>
   )
 }

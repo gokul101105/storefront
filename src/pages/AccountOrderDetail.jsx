@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { getOrderById } from '../services/orderService'
 import { getProducts } from '../services/productService'
 import StatusBadge from '../components/account/StatusBadge'
@@ -14,34 +14,77 @@ export default function AccountOrderDetail() {
   const products = getProducts()
 
   if (!order) {
-    return <EmptyState title="Order not found" />
+    return (
+      <div className="wrap inner">
+        <EmptyState
+          title="Order not found"
+          text="We could not find that order."
+          action={
+            <Link className="button" to="/account/orders">
+              Back to orders
+            </Link>
+          }
+        />
+      </div>
+    )
   }
 
   return (
-    <div className="content-width px-4 py-10 max-w-2xl">
-      <div className="flex items-center justify-between mb-2">
-        <h1 className="font-display uppercase text-3xl font-extrabold">{order.orderId}</h1>
+    <div className="narrow inner">
+      <p className="crumb">
+        <Link to="/account/orders">Orders</Link> / {order.orderId}
+      </p>
+      <div className="order-card-head">
+        <h1>{order.orderId}</h1>
         <StatusBadge status={order.status} />
       </div>
-      <p className="text-xs text-muted mb-6">{formatDate(order.placedAt)}</p>
+      <p className="feature-note">Placed {formatDate(order.placedAt)}</p>
 
       <OrderTimeline status={order.status} />
 
-      <div className="flex flex-col gap-2 my-6">
-        {order.items.map((item, i) => {
-          const product = products.find((p) => p.id === item.productId)
-          return (
-            <div key={i} className="flex justify-between text-sm">
-              <span>{product?.name ?? item.productId} ({item.size}) x{item.qty}</span>
-              <span>{formatPrice(item.price * item.qty)}</span>
-            </div>
-          )
-        })}
-      </div>
+      <section className="section">
+        <h2>Items</h2>
+        <table>
+          <tbody>
+            {order.items.map((item, i) => {
+              const product = products.find((p) => p.id === item.productId)
+              return (
+                <tr key={`${item.productId}-${item.size}-${i}`}>
+                  <td>
+                    {product?.name ?? item.productId}
+                    <br />
+                    <small>
+                      Size {item.size} · Qty {item.qty}
+                    </small>
+                  </td>
+                  <td style={{ textAlign: 'right' }}>{formatPrice(item.price * item.qty)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
 
-      <p className="font-bold">Total: {formatPrice(order.total)}</p>
+        <div className="sum-row" style={{ marginTop: '16px' }}>
+          <span>Subtotal</span>
+          <span>{formatPrice(order.subtotal)}</span>
+        </div>
+        {order.discount > 0 && (
+          <div className="sum-row">
+            <span>Discount</span>
+            <span>−{formatPrice(order.discount)}</span>
+          </div>
+        )}
+        <div className="sum-row">
+          <span>Shipping</span>
+          <span>{order.shipping === 0 ? 'Free' : formatPrice(order.shipping)}</span>
+        </div>
+        <div className="sum-row total">
+          <strong>Total</strong>
+          <strong>{formatPrice(order.total)}</strong>
+        </div>
 
-      <OrderActions order={order} onUpdated={setOrder} />
+        <OrderActions order={order} onUpdated={setOrder} />
+      </section>
     </div>
   )
 }

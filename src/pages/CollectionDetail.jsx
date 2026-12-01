@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import ImageWithFallback from '../components/shared/ImageWithFallback'
 import ProductGrid from '../components/listing/ProductGrid'
 import EmptyState from '../components/shared/EmptyState'
@@ -9,26 +9,35 @@ export default function CollectionDetail() {
   const collection = getCollectionBySlug(slug)
 
   if (!collection) {
-    return <EmptyState title="Collection not found" />
+    return (
+      <div className="wrap inner">
+        <EmptyState
+          title="Collection not found"
+          text="This collection is no longer available."
+          action={
+            <Link className="button" to="/collections">
+              View all collections
+            </Link>
+          }
+        />
+      </div>
+    )
   }
 
   const products = getCollectionProducts(slug)
 
   return (
-    <div>
-      <div className="relative">
-        <ImageWithFallback src={collection.imageUrl} alt={collection.name} ratio="wide" />
-        <div className="absolute inset-0 bg-ink/40 flex items-center">
-          <div className="content-width px-4">
-            <h1 className="font-display italic uppercase text-5xl md:text-7xl font-extrabold text-white">
-              {collection.name}
-            </h1>
-          </div>
+    <>
+      <section className="collection-hero">
+        <ImageWithFallback src={collection.imageUrl} alt="" loading="eager" width="1200" height="500" />
+        <div className="wrap">
+          <h1>{collection.name}</h1>
+          <p>{collection.description}</p>
         </div>
-      </div>
-      <div className="content-width px-4 py-10">
+      </section>
+      <div className="wrap section" style={{ paddingBottom: '56px' }}>
         <ProductGrid products={products} />
       </div>
-    </div>
+    </>
   )
 }

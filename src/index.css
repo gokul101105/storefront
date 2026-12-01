@@ -1,5 +1,6 @@
 @import 'tailwindcss';
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;1,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&display=swap');
+@import './styles/dripp.css';
 
 @theme {
   --color-ink: #141414;
@@ -13,28 +14,14 @@
   --color-backdrop: #e8e7e4;
   --color-hover-ink: #393939;
 
-  --font-display: 'Barlow Condensed', sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --font-body: Arial, Helvetica, sans-serif;
 
   --radius-none: 0px;
   --breakpoint-content: 1335px;
 }
 
-body {
-  margin: 0;
-  font-family: var(--font-body);
-  color: var(--color-ink);
-  background: var(--color-white);
-}
-
 .content-width {
   width: min(90.5%, 1600px);
   margin-inline: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
 }

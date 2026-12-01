@@ -1,10 +1,10 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { formatPrice, percentOff } from '../../lib/format'
 import { isSoldOut } from '../../services/productService'
 import SizeSelector from './SizeSelector'
 import QuantityStepper from './QuantityStepper'
 import SizeChartModal from './SizeChartModal'
-import Button from '../shared/Button'
 import { useCartStore } from '../../store/cartStore'
 import { useToastStore } from '../../store/toastStore'
 
@@ -28,36 +28,69 @@ export default function ProductInfo({ product }) {
   }
 
   return (
-    <div>
-      <h1 className="font-display uppercase text-4xl font-extrabold mb-2">{product.name}</h1>
-      <p className="text-sm text-muted mb-4">{product.color} &middot; {product.category.replace('-', ' ')}</p>
+    <div className="detail-copy">
+      <h1>{product.name}</h1>
+      <p className="detail-meta">
+        {product.color} · {product.category.replace(/-/g, ' ')}
+      </p>
 
-      <div className="flex items-center gap-2 mb-6">
-        <span className="text-xl font-bold">{formatPrice(product.price)}</span>
+      <div className="price">
+        <strong>{formatPrice(product.price)}</strong>
         {off > 0 && (
           <>
-            <span className="text-muted line-through">{formatPrice(product.mrp)}</span>
-            <span className="text-muted">{off}% off</span>
+            <del>{formatPrice(product.mrp)}</del>
+            <span>{off}% off</span>
           </>
         )}
       </div>
 
       {soldOut ? (
-        <p className="text-sm font-bold uppercase mb-6">Sold out</p>
+        <p>
+          <strong>Sold out.</strong> This piece is out of stock in every size.
+        </p>
       ) : (
-        <div className="flex flex-col gap-4 mb-6">
-          <SizeSelector stock={product.stock} value={size} onChange={(s) => { setSize(s); setError(null) }} />
-          <button onClick={() => setChartOpen(true)} className="text-sm font-bold underline text-left">
-            Size Chart
+        <>
+          <p>Printed on heavyweight cotton and built for everyday wear.</p>
+          <SizeSelector
+            stock={product.stock}
+            value={size}
+            onChange={(s) => {
+              setSize(s)
+              setQty(1)
+              setError(null)
+            }}
+          />
+          <button type="button" className="text-link" onClick={() => setChartOpen(true)}>
+            Size chart
           </button>
-          <QuantityStepper value={qty} min={1} max={size ? product.stock[size] : 99} onChange={setQty} />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          <div className="buy-actions">
+            <QuantityStepper
+              value={qty}
+              min={1}
+              max={size ? product.stock[size] : 99}
+              onChange={setQty}
+              itemName={product.name}
+            />
+            <button className="button" type="button" onClick={handleAddToCart}>
+              Add to Cart
+            </button>
+          </div>
+          {error && <span className="field-error">{error}</span>}
+        </>
+      )}
+
+      {soldOut && (
+        <div className="buy-actions">
+          <Link className="button secondary" to="/shop">
+            Browse in-stock pieces
+          </Link>
         </div>
       )}
 
-      <Button variant="primary" disabled={soldOut} onClick={handleAddToCart}>
-        {soldOut ? 'Sold Out' : 'Add to Cart'}
-      </Button>
+      <details>
+        <summary>Delivery and returns</summary>
+        <p>Free delivery on orders over ₹999 after discount. Easy returns within 7 days of delivery.</p>
+      </details>
 
       <SizeChartModal open={chartOpen} onClose={() => setChartOpen(false)} />
     </div>

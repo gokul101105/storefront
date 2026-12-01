@@ -9,21 +9,23 @@ export default function CouponBox() {
   const applyCoupon = useCartStore((s) => s.applyCoupon)
   const removeCoupon = useCartStore((s) => s.removeCoupon)
 
-  function handleApply() {
+  function handleApply(event) {
+    event.preventDefault()
     const coupon = validateCoupon(code)
     if (!coupon) {
-      setError('Invalid coupon code')
+      setError('That coupon code is not valid.')
       return
     }
     setError(null)
+    setCode('')
     applyCoupon(coupon.code)
   }
 
   if (couponCode) {
     return (
-      <div className="flex items-center justify-between py-3">
-        <span className="text-sm font-bold">Coupon {couponCode} applied</span>
-        <button onClick={removeCoupon} className="text-sm font-bold underline">
+      <div className="coupon-applied">
+        <span>Coupon {couponCode} applied</span>
+        <button type="button" className="text-link" onClick={removeCoupon}>
           Remove
         </button>
       </div>
@@ -31,23 +33,20 @@ export default function CouponBox() {
   }
 
   return (
-    <div className="py-3">
-      <div className="flex gap-2">
+    <form onSubmit={handleApply}>
+      <div className="coupon-row">
         <input
           type="text"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="Coupon code"
-          className="flex-1 border border-border px-3 py-2 text-sm"
+          aria-label="Coupon code"
         />
-        <button
-          onClick={handleApply}
-          className="min-h-[46px] px-6 text-sm font-bold uppercase border border-ink hover:bg-ink hover:text-white transition-colors duration-150"
-        >
+        <button className="button secondary" type="submit">
           Apply
         </button>
       </div>
-      {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
-    </div>
+      {error && <span className="field-error">{error}</span>}
+    </form>
   )
 }

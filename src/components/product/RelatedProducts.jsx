@@ -7,8 +7,8 @@ export default function RelatedProducts({ product }) {
   if (related.length === 0) return null
 
   return (
-    <section className="content-width px-4 py-16">
-      <SectionHeader title="You May Also Like" />
+    <section className="wrap section">
+      <SectionHeader title="You may also like" linkText="Shop all" linkTo="/shop" />
       <ProductGrid products={related} />
     </section>
   )

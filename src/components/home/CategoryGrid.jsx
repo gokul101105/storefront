@@ -1,30 +1,22 @@
 import { Link } from 'react-router-dom'
 import SectionHeader from '../shared/SectionHeader'
-import ImageWithFallback from '../shared/ImageWithFallback'
 import EmptyState from '../shared/EmptyState'
+import ImageWithFallback from '../shared/ImageWithFallback'
 
 export default function CategoryGrid({ categories, limit = 4 }) {
   const list = categories.slice(0, limit)
 
   return (
-    <section className="content-width px-4 py-16">
-      <SectionHeader title="Shop by Category" linkText="View all categories" linkTo="/categories" />
+    <section className="wrap section" id="categories">
+      <SectionHeader title="Shop by category" linkText="View all categories" linkTo="/categories" />
       {list.length === 0 ? (
-        <EmptyState title="No categories" text="Check back soon." />
+        <EmptyState title="No categories" text="Categories will appear here when the catalogue is available." />
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="category-grid">
           {list.map((category) => (
-            <Link key={category.id} to={`/shop?category=${category.slug}`} className="relative block group">
-              <ImageWithFallback
-                src={category.imageUrl}
-                alt=""
-                ratio="near_square"
-                imgClassName="transition-transform duration-[0.35s] group-hover:scale-[1.025]"
-              />
-              <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/90 to-transparent" />
-              <span className="absolute bottom-4 left-4 text-white font-display italic uppercase text-xl font-extrabold">
-                {category.name}
-              </span>
+            <Link className="category" key={category.id} to={`/shop?category=${category.slug}`}>
+              <ImageWithFallback src={category.imageUrl} alt="" width="480" height="560" />
+              <h3>{category.name}</h3>
             </Link>
           ))}
         </div>

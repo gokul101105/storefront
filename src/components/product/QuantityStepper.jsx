@@ -1,22 +1,26 @@
-export default function QuantityStepper({ value, min = 1, max, onChange }) {
+import { Minus, Plus } from 'lucide-react'
+
+export default function QuantityStepper({ value, min = 1, max = 99, onChange, itemName }) {
+  const suffix = itemName ? ` for ${itemName}` : ''
+
   return (
-    <div className="flex items-center border border-border w-fit">
+    <div className="quantity">
       <button
-        aria-label="Decrease quantity"
+        type="button"
+        aria-label={`Decrease quantity${suffix}`}
         disabled={value <= min}
         onClick={() => onChange(value - 1)}
-        className="w-9 h-9 disabled:opacity-30"
       >
-        -
+        <Minus size={15} aria-hidden="true" />
       </button>
-      <span className="w-10 text-center text-sm">{value}</span>
+      <span aria-live="polite">{value}</span>
       <button
-        aria-label="Increase quantity"
+        type="button"
+        aria-label={`Increase quantity${suffix}`}
         disabled={value >= max}
         onClick={() => onChange(value + 1)}
-        className="w-9 h-9 disabled:opacity-30"
       >
-        +
+        <Plus size={15} aria-hidden="true" />
       </button>
     </div>
   )

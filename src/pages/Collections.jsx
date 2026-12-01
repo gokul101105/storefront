@@ -1,17 +1,26 @@
+import { Link } from 'react-router-dom'
 import CollectionCard from '../components/listing/CollectionCard'
+import EmptyState from '../components/shared/EmptyState'
 import { getCollections } from '../services/collectionService'
 
 export default function Collections() {
   const collections = getCollections()
 
   return (
-    <div className="content-width px-4 py-10">
-      <h1 className="font-display uppercase text-4xl font-extrabold mb-8">All Collections</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {collections.map((c) => (
-          <CollectionCard key={c.slug} collection={c} />
-        ))}
-      </div>
+    <div className="wrap inner">
+      <p className="crumb">
+        <Link to="/">Home</Link> / Collections
+      </p>
+      <h1>All collections</h1>
+      {collections.length === 0 ? (
+        <EmptyState title="No collections" text="Collections will appear here when the catalogue is available." />
+      ) : (
+        <div className="collection-grid" style={{ marginTop: '26px' }}>
+          {collections.map((c) => (
+            <CollectionCard key={c.slug} collection={c} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

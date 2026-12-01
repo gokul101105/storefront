@@ -1,9 +1,14 @@
+import { Link } from 'react-router-dom'
 import ContactForm from '../components/forms/ContactForm'
 
 export default function Contact() {
   return (
-    <div className="content-width px-4 py-20">
-      <h1 className="font-display uppercase text-4xl font-extrabold mb-8">Contact Us</h1>
+    <div className="narrow inner">
+      <p className="crumb">
+        <Link to="/">Home</Link> / Contact
+      </p>
+      <h1>Contact us</h1>
+      <p>Questions about an order, a size or a print? Send us a message and we will reply.</p>
       <ContactForm />
     </div>
   )

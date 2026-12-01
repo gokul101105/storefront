@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { getPageBySlug } from '../services/pageService'
 import EmptyState from '../components/shared/EmptyState'
 
@@ -7,13 +7,28 @@ export default function StaticPage() {
   const page = getPageBySlug(slug)
 
   if (!page) {
-    return <EmptyState title="Page not found" />
+    return (
+      <div className="wrap inner">
+        <EmptyState
+          title="Page not found"
+          text="That page is not available."
+          action={
+            <Link className="button" to="/">
+              Back to home
+            </Link>
+          }
+        />
+      </div>
+    )
   }
 
   return (
-    <div className="content-width px-4 py-10 max-w-2xl">
-      <h1 className="font-display uppercase text-4xl font-extrabold mb-6">{page.title}</h1>
-      <p className="text-muted">{page.body}</p>
+    <div className="narrow inner">
+      <p className="crumb">
+        <Link to="/">Home</Link> / {page.title}
+      </p>
+      <h1>{page.title}</h1>
+      <p>{page.body}</p>
     </div>
   )
 }
