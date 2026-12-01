@@ -1,0 +1,12 @@
+[
+  {"id":"c1","name":"Oversized T-Shirts","slug":"oversized","imageUrl":"/images/categories/oversized.webp","imagePrompt":"model in oversized black graphic tee, concrete wall, muted editorial street photo"},
+  {"id":"c2","name":"Regular Fit T-Shirts","slug":"regular-fit","imageUrl":"/images/categories/regular.webp","imagePrompt":"model in cream printed tee, sandstone wall, warm muted editorial photo"},
+  {"id":"c3","name":"Hoodies","slug":"hoodies","imageUrl":"/images/categories/hoodies.webp","imagePrompt":"model in washed grey hoodie, concrete stairs, muted editorial photo"},
+  {"id":"c4","name":"Football Jerseys","slug":"football-jerseys","imageUrl":"/images/categories/jerseys.webp","imagePrompt":"model in black and white striped jersey, old stadium seats, muted editorial photo"},
+  {"id":"c5","name":"Graphic Tees","slug":"graphic-tees","imageUrl":"https://placehold.co/600x600/png?text=Graphic+Tees","imagePrompt":"model in printed tee, painted wall, muted editorial photo"},
+  {"id":"c6","name":"Polo T-Shirts","slug":"polos","imageUrl":"https://placehold.co/600x600/png?text=Polos","imagePrompt":"model in dark polo, brick wall, muted editorial photo"},
+  {"id":"c7","name":"Sweatshirts","slug":"sweatshirts","imageUrl":"https://placehold.co/600x600/png?text=Sweatshirts","imagePrompt":"model in grey sweatshirt, rooftop, muted editorial photo"},
+  {"id":"c8","name":"Long Sleeves","slug":"long-sleeves","imageUrl":"https://placehold.co/600x600/png?text=Long+Sleeves","imagePrompt":"model in black long sleeve tee, subway, muted editorial photo"},
+  {"id":"c9","name":"Tank Tops","slug":"tank-tops","imageUrl":"https://placehold.co/600x600/png?text=Tank+Tops","imagePrompt":"model in tank top, basketball court, muted editorial photo"},
+  {"id":"c10","name":"Joggers","slug":"joggers","imageUrl":"https://placehold.co/600x600/png?text=Joggers","imagePrompt":"model in joggers, concrete steps, muted editorial photo"}
+]

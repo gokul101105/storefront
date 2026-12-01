@@ -1,0 +1,33 @@
+[
+  {
+    "id": "b1",
+    "placement": "hero",
+    "eyebrow": "THE STREETWEAR COLLECTION",
+    "title": "WEAR YOUR VIBE.",
+    "text": "Printed tees, oversized fits and streetwear for wherever the day takes you.",
+    "link": "/shop",
+    "imageUrl": "/images/banners/hero.webp",
+    "imageUrlMobile": "/images/banners/hero-mobile.webp",
+    "imagePrompt": "black and white photo, young man in washed black printed tee and beanie, on right side, graffiti concrete wall, empty space left, wide"
+  },
+  {
+    "id": "b2",
+    "placement": "featured",
+    "eyebrow": "FEATURED COLLECTION",
+    "title": "THE PRINT EDIT.",
+    "text": "Graphic tees in regular and oversized cuts.",
+    "link": "/collections/print-edit",
+    "imageUrl": "/images/banners/print-edit.webp",
+    "imagePrompt": "close-up of washed black tee with cracked cream wing and star print, dark backdrop"
+  },
+  {
+    "id": "b3",
+    "placement": "custom",
+    "eyebrow": "MAKE IT YOURS",
+    "title": "YOUR DESIGN. YOUR STYLE.",
+    "text": "Upload your own artwork and we'll print it on a tee made for you.",
+    "link": "/custom",
+    "imageUrl": "https://placehold.co/1200x400/161616/FFFFFF/png?text=Custom",
+    "imagePrompt": "dark moody photo of blank black tee laid flat, spotlight, custom print mockup space"
+  }
+]

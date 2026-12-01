@@ -1,0 +1,8 @@
+[
+  {"slug":"about","title":"About","body":"Sample text."},
+  {"slug":"faq","title":"FAQ","body":"Sample text."},
+  {"slug":"shipping","title":"Shipping","body":"Sample text."},
+  {"slug":"returns","title":"Returns","body":"Sample text."},
+  {"slug":"privacy","title":"Privacy","body":"Sample text."},
+  {"slug":"terms","title":"Terms","body":"Sample text."}
+]

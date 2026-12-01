@@ -1,0 +1,9 @@
+{
+  "id": "u1",
+  "name": "Test User",
+  "phone": "9000000000",
+  "email": "test@example.com",
+  "addresses": [
+    {"id":"a1","line1":"12 Sample Street","city":"Bengaluru","state":"Karnataka","pincode":"560001","isDefault":true}
+  ]
+}

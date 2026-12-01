@@ -1,0 +1,12 @@
+[
+  {"slug":"print-edit","name":"The Print Edit","description":"Graphic prints","imageUrl":"https://placehold.co/1200x500/png?text=Print+Edit","productIds":["p5","p6","p8","p10","p12"]},
+  {"slug":"monochrome","name":"Monochrome","description":"Black and white staples","imageUrl":"https://placehold.co/1200x500/png?text=Monochrome","productIds":["p1","p2","p11","p15"]},
+  {"slug":"earth-tones","name":"Earth Tones","description":"Sand, olive and brown","imageUrl":"https://placehold.co/1200x500/png?text=Earth+Tones","productIds":["p7","p9","p13","p27"]},
+  {"slug":"match-day","name":"Match Day","description":"Football jerseys","imageUrl":"https://placehold.co/1200x500/png?text=Match+Day","productIds":["p4","p14","p15","p16"]},
+  {"slug":"winter-layers","name":"Winter Layers","description":"Hoodies and sweatshirts","imageUrl":"https://placehold.co/1200x500/png?text=Winter+Layers","productIds":["p3","p11","p23","p24"]},
+  {"slug":"oversized-club","name":"Oversized Club","description":"Relaxed fits","imageUrl":"https://placehold.co/1200x500/png?text=Oversized+Club","productIds":["p2","p5","p6","p7"]},
+  {"slug":"smart-casual","name":"Smart Casual","description":"Polos","imageUrl":"https://placehold.co/1200x500/png?text=Smart+Casual","productIds":["p20","p21","p22","p36"]},
+  {"slug":"gym-ready","name":"Gym Ready","description":"Tanks and joggers","imageUrl":"https://placehold.co/1200x500/png?text=Gym+Ready","productIds":["p29","p30","p32","p33"]},
+  {"slug":"everyday-basics","name":"Everyday Basics","description":"Plain essentials","imageUrl":"https://placehold.co/1200x500/png?text=Basics","productIds":["p1","p9","p26","p29"]},
+  {"slug":"street-art","name":"Street Art","description":"Bold artwork","imageUrl":"https://placehold.co/1200x500/png?text=Street+Art","productIds":["p17","p18","p19","p35"]}
+]
