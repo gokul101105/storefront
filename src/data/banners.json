@@ -44,11 +44,14 @@
     "id": "b2",
     "placement": "featured",
     "eyebrow": "FEATURED COLLECTION",
-    "title": "THE PRINT EDIT.",
-    "text": "Graphic tees in regular and oversized cuts.",
+    "title": "THE PRINT",
+    "titleAccent": "EDIT.",
+    "text": "Bold graphics. Street-inspired designs. Made to stand out.",
     "link": "/collections/print-edit",
-    "imageUrl": "/images/banners/print-edit.webp",
-    "imagePrompt": "close-up of washed black tee with cracked cream wing and star print, dark backdrop"
+    "linkText": "View Collection",
+    "imageUrl": "/images/banners/print-edit-featured.webp",
+    "imageAlt": "Close-up of a washed black T-shirt with a distressed ivory angel and wing graphic",
+    "imagePrompt": "Close-up of a washed black tee on charcoal concrete with a distressed ivory angel and wing print, lime stars and lime paint splashes in the left corners."
   },
   {
     "id": "b3",
