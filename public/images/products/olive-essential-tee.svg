@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
 <rect width="800" height="1000" fill="#eeebe6"/>
 <g transform="translate(400,500)">
-<path d="M -90,-330 L -220,-260 L -260,-150 L -170,-110 L -140,-170 L -140,330 L 140,330 L 140,-170 L 170,-110 L 260,-150 L 220,-260 L 90,-330 C 90,-290 40,-260 0,-260 C -40,-260 -90,-290 -90,-330 Z"
-fill="#6b6b3a" stroke="rgba(0,0,0,0.25)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M -90,-170 L -220,-140 L -230,-40 L -130,-70 L -150,220 L 150,220 L 130,-70 L 230,-40 L 220,-140 L 90,-170 C 90,-140 40,-120 0,-120 C -40,-120 -90,-140 -90,-170 Z" fill="#6b6f3c" stroke="rgba(0,0,0,0.25)" stroke-width="6" stroke-linejoin="round"/>
 </g>
 </svg>

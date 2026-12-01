@@ -11,6 +11,36 @@
     "imagePrompt": "black and white photo, young man in washed black printed tee and beanie, on right side, graffiti concrete wall, empty space left, wide"
   },
   {
+    "id": "b1b",
+    "placement": "hero",
+    "eyebrow": "OVERSIZED EDIT",
+    "title": "FLAT 20% OFF.",
+    "text": "On every oversized tee this week only. Drop into something looser.",
+    "link": "/shop?category=oversized",
+    "imageUrl": "/images/categories/oversized.webp",
+    "imagePrompt": "model in oversized black graphic tee, concrete wall, muted editorial street photo"
+  },
+  {
+    "id": "b1c",
+    "placement": "hero",
+    "eyebrow": "WINTER DROP",
+    "title": "HOODIES FROM RS 999.",
+    "text": "Washed, zip and pullover hoodies built for the cold. Limited stock.",
+    "link": "/shop?category=hoodies",
+    "imageUrl": "/images/categories/hoodies.webp",
+    "imagePrompt": "model in washed grey hoodie, concrete stairs, muted editorial photo"
+  },
+  {
+    "id": "b1d",
+    "placement": "hero",
+    "eyebrow": "MATCH DAY",
+    "title": "NEW JERSEYS IN.",
+    "text": "Fresh football jerseys just landed. Gear up before they sell out.",
+    "link": "/shop?category=football-jerseys",
+    "imageUrl": "/images/categories/jerseys.webp",
+    "imagePrompt": "model in black and white striped jersey, old stadium seats, muted editorial photo"
+  },
+  {
     "id": "b2",
     "placement": "featured",
     "eyebrow": "FEATURED COLLECTION",
@@ -23,11 +53,13 @@
   {
     "id": "b3",
     "placement": "custom",
-    "eyebrow": "MAKE IT YOURS",
-    "title": "YOUR DESIGN. YOUR STYLE.",
-    "text": "Upload your own artwork and we'll print it on a tee made for you.",
+    "title": "MAKE IT",
+    "titleAccent": "PERSONAL.",
+    "text": "Front print, back print, your vibe — custom tees built your way.",
     "link": "/custom",
-    "imageUrl": "https://placehold.co/1200x400/161616/FFFFFF/png?text=Custom",
-    "imagePrompt": "dark moody photo of blank black tee laid flat, spotlight, custom print mockup space"
+    "linkText": "Start Customizing",
+    "imageUrl": "/images/banners/custom-design.webp",
+    "imageAlt": "Front and back of black T-shirts showing a small chest star and a large wing print",
+    "imagePrompt": "Overlapping black oversized tees with an ivory chest star and distressed back wings, front and back print callouts, and bust, lime globe, star and barcode stickers on a transparent background."
   }
 ]

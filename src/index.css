@@ -4,14 +4,15 @@
 
 @theme {
   --color-ink: #141414;
-  --color-dark-band: #161616;
-  --color-footer: #121212;
+  --color-accent: #8f8f8f;
+  --color-dark-band: #141414;
+  --color-footer: #141414;
   --color-white: #ffffff;
-  --color-surface: #faf7f2;
-  --color-panel: #eeebe6;
-  --color-border: #e4ded4;
-  --color-muted: #66615a;
-  --color-backdrop: #eeebe6;
+  --color-surface: #f8f6f0;
+  --color-panel: #ebe9e4;
+  --color-border: #d8d6d0;
+  --color-muted: #666666;
+  --color-backdrop: #ebe9e4;
   --color-hover-ink: #393939;
 
   --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;

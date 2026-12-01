@@ -7,3 +7,7 @@ export function getBanners() {
 export function getBannerByPlacement(placement) {
   return banners.find((b) => b.placement === placement) ?? null
 }
+
+export function getBannersByPlacement(placement) {
+  return banners.filter((b) => b.placement === placement)
+}

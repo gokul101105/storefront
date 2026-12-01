@@ -4,18 +4,18 @@ import ProductSection from '../components/home/ProductSection'
 import FeaturedCollection from '../components/home/FeaturedCollection'
 import CustomDesignBanner from '../components/home/CustomDesignBanner'
 import FeatureStrip from '../components/home/FeatureStrip'
-import { getBannerByPlacement } from '../services/bannerService'
+import { getBannerByPlacement, getBannersByPlacement } from '../services/bannerService'
 import { getCategories } from '../services/categoryService'
 
 export default function Home() {
-  const hero = getBannerByPlacement('hero')
+  const heroBanners = getBannersByPlacement('hero')
   const featured = getBannerByPlacement('featured')
   const custom = getBannerByPlacement('custom')
   const categories = getCategories()
 
   return (
     <>
-      <HeroBanner banner={hero} />
+      <HeroBanner banners={heroBanners} />
       <CategoryGrid categories={categories} limit={4} />
       <ProductSection title="New Arrivals" tag="new" limit={8} />
       <ProductSection title="Bestsellers" tag="bestseller" limit={8} />
