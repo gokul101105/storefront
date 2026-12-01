@@ -4,41 +4,60 @@ import { readStorage, writeStorage } from '../../lib/storage'
 const MAX_SIZE = 5 * 1024 * 1024
 const SIZES = ['S', 'M', 'L', 'XL']
 const COLORS = ['Black', 'White', 'Cream', 'Olive', 'Grey']
+const SIDES = [
+  { key: 'front', label: 'Front design' },
+  { key: 'back', label: 'Back design' },
+]
+
+const EMPTY_SIDE = { file: null, preview: null, error: null }
 
 export default function CustomDesignForm() {
-  const [file, setFile] = useState(null)
-  const [preview, setPreview] = useState(null)
+  const [designs, setDesigns] = useState({ front: EMPTY_SIDE, back: EMPTY_SIDE })
   const [size, setSize] = useState('M')
   const [color, setColor] = useState('Black')
   const [qty, setQty] = useState(1)
-  const [error, setError] = useState(null)
+  const [submitError, setSubmitError] = useState(null)
   const [submitted, setSubmitted] = useState(false)
 
-  function handleFile(e) {
+  function handleFile(side, e) {
     const selected = e.target.files[0]
     if (!selected) return
+
     if (!['image/png', 'image/jpeg'].includes(selected.type)) {
-      setError('Upload a PNG or JPG file.')
+      setDesigns((d) => ({ ...d, [side]: { ...d[side], error: 'Upload a PNG or JPG file.' } }))
       return
     }
     if (selected.size > MAX_SIZE) {
-      setError('The file must be under 5 MB.')
+      setDesigns((d) => ({ ...d, [side]: { ...d[side], error: 'The file must be under 5 MB.' } }))
       return
     }
-    setError(null)
-    setFile(selected)
-    setPreview(URL.createObjectURL(selected))
+
+    setDesigns((d) => ({
+      ...d,
+      [side]: { file: selected, preview: URL.createObjectURL(selected), error: null },
+    }))
   }
 
   function handleSubmit(e) {
     e.preventDefault()
-    if (!file) {
-      setError('Upload your design to continue.')
+    if (!designs.front.file && !designs.back.file) {
+      setSubmitError('Upload at least one design to continue.')
       return
     }
-    // Only the text fields and the file name are kept.
+    setSubmitError(null)
+
+    // Only the text fields and the file names are kept.
     const submissions = readStorage('dripp_custom_designs', [])
-    writeStorage('dripp_custom_designs', [...submissions, { fileName: file.name, size, color, qty }])
+    writeStorage('dripp_custom_designs', [
+      ...submissions,
+      {
+        frontFileName: designs.front.file?.name ?? null,
+        backFileName: designs.back.file?.name ?? null,
+        size,
+        color,
+        qty,
+      },
+    ])
     setSubmitted(true)
   }
 
@@ -53,25 +72,32 @@ export default function CustomDesignForm() {
 
   return (
     <div className="custom-grid">
-      <figure className="custom-preview">
-        <div className="design-preview">
-          {preview ? (
-            <img src={preview} alt="Your uploaded design" />
-          ) : (
-            <span className="cart-image-placeholder">Your design preview appears here</span>
-          )}
-        </div>
-        {file && <figcaption className="custom-filename">{file.name}</figcaption>}
-      </figure>
+      <div className="custom-previews">
+        {SIDES.map(({ key, label }) => (
+          <figure className="custom-preview" key={key}>
+            <div className="design-preview">
+              {designs[key].preview ? (
+                <img src={designs[key].preview} alt={`Your uploaded ${label.toLowerCase()}`} />
+              ) : (
+                <span className="cart-image-placeholder">{label} preview appears here</span>
+              )}
+            </div>
+            {designs[key].file && <figcaption className="custom-filename">{designs[key].file.name}</figcaption>}
+          </figure>
+        ))}
+      </div>
 
       <form onSubmit={handleSubmit}>
         <fieldset className="custom-fields">
           <legend>Your design</legend>
-          <label>
-            Artwork (PNG or JPG, up to 5 MB)
-            <input type="file" accept="image/png,image/jpeg" onChange={handleFile} />
-          </label>
-          {error && <span className="field-error">{error}</span>}
+          {SIDES.map(({ key, label }) => (
+            <label key={key}>
+              {label} (PNG or JPG, up to 5 MB)
+              <input type="file" accept="image/png,image/jpeg" onChange={(e) => handleFile(key, e)} />
+              {designs[key].error && <span className="field-error">{designs[key].error}</span>}
+            </label>
+          ))}
+          {submitError && <span className="field-error">{submitError}</span>}
           <div className="form-grid">
             <label>
               Size
