@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { readStorage, writeStorage } from '../../lib/storage'
+import { getCategories } from '../../services/categoryService'
 
 const MAX_SIZE = 5 * 1024 * 1024
 const SIZES = ['S', 'M', 'L', 'XL']
@@ -12,10 +13,13 @@ const SIDES = [
 const EMPTY_SIDE = { file: null, preview: null, error: null }
 
 export default function CustomDesignForm() {
+  const categories = getCategories()
   const [designs, setDesigns] = useState({ front: EMPTY_SIDE, back: EMPTY_SIDE })
+  const [category, setCategory] = useState(categories[0]?.slug ?? '')
   const [size, setSize] = useState('M')
   const [color, setColor] = useState('Black')
   const [qty, setQty] = useState(1)
+  const [placement, setPlacement] = useState('')
   const [submitError, setSubmitError] = useState(null)
   const [submitted, setSubmitted] = useState(false)
 
@@ -53,9 +57,11 @@ export default function CustomDesignForm() {
       {
         frontFileName: designs.front.file?.name ?? null,
         backFileName: designs.back.file?.name ?? null,
+        category,
         size,
         color,
         qty,
+        placement,
       },
     ])
     setSubmitted(true)
@@ -100,6 +106,16 @@ export default function CustomDesignForm() {
           {submitError && <span className="field-error">{submitError}</span>}
           <div className="form-grid">
             <label>
+              Category
+              <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                {categories.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
               Size
               <select value={size} onChange={(e) => setSize(e.target.value)}>
                 {SIZES.map((s) => (
@@ -129,6 +145,15 @@ export default function CustomDesignForm() {
               />
             </label>
           </div>
+          <label>
+            Placement notes
+            <textarea
+              rows={3}
+              value={placement}
+              placeholder="e.g. place the design slightly right and slightly down from center"
+              onChange={(e) => setPlacement(e.target.value)}
+            />
+          </label>
         </fieldset>
         <button className="button" type="submit">
           Submit design
