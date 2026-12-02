@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
-import { getNavLinks } from '../../lib/navLinks'
+import { useMenuLinks } from '../../lib/useMenuLinks'
 import { useAuthStore } from '../../store/authStore'
 
 export default function MobileMenu({ open, onClose }) {
   const ref = useRef(null)
-  const links = getNavLinks()
+  const links = useMenuLinks()
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
 
   useEffect(() => {
@@ -41,9 +41,9 @@ export default function MobileMenu({ open, onClose }) {
         </button>
       </div>
       <nav className="menu-links">
-        {links.map(([name, url]) => (
-          <Link key={url} to={url} onClick={onClose}>
-            {name}
+        {links.map(({ _id, label, link }) => (
+          <Link key={_id} to={link} onClick={onClose}>
+            {label}
           </Link>
         ))}
         <Link to="/categories" onClick={onClose}>

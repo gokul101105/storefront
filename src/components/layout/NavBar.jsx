@@ -1,16 +1,16 @@
 import { Link, useLocation } from 'react-router-dom'
-import { getNavLinks } from '../../lib/navLinks'
+import { useMenuLinks } from '../../lib/useMenuLinks'
 
 export default function NavBar({ className = 'desktop-nav header-nav', onNavigate }) {
   const location = useLocation()
-  const links = getNavLinks()
+  const links = useMenuLinks()
   const current = location.pathname + location.search
 
   return (
     <nav className={className} aria-label="Main navigation">
-      {links.map(([name, url]) => (
-        <Link key={url} to={url} onClick={onNavigate} className={current === url ? 'active' : ''}>
-          {name}
+      {links.map(({ _id, label, link }) => (
+        <Link key={_id} to={link} onClick={onNavigate} className={current === link ? 'active' : ''}>
+          {label}
         </Link>
       ))}
     </nav>

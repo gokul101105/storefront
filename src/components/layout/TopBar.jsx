@@ -1,3 +1,41 @@
+import { useEffect, useState } from 'react'
+import { getTopBarMessages } from '../../services/contentService'
+
+const ROTATE_MS = 4500
+
 export default function TopBar() {
-  return <div className="announce">Premium Streetwear. Made for Your Style.</div>
+  const [messages, setMessages] = useState([])
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    let current = true
+    getTopBarMessages()
+      .then((rows) => {
+        if (current) setMessages(rows)
+      })
+      .catch(() => {
+        if (current) setMessages([])
+      })
+    return () => {
+      current = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (messages.length <= 1) return
+    const timer = setInterval(() => setIndex((i) => (i + 1) % messages.length), ROTATE_MS)
+    return () => clearInterval(timer)
+  }, [messages.length])
+
+  if (messages.length === 0) return null
+
+  const message = messages[index % messages.length]
+
+  return (
+    <div className="announce" role="status" aria-live="polite">
+      <span key={message._id} className="announce-message">
+        {message.text}
+      </span>
+    </div>
+  )
 }

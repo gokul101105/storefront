@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { AtSign, MessageCircle } from 'lucide-react'
 import Wordmark from '../shared/Wordmark'
-import { getNavLinks } from '../../lib/navLinks'
+import { useMenuLinks } from '../../lib/useMenuLinks'
 
 const COPYRIGHT_YEAR = new Date().getFullYear()
 
@@ -13,7 +13,7 @@ const policies = [
 ]
 
 export default function Footer() {
-  const shopLinks = getNavLinks().slice(1)
+  const shopLinks = useMenuLinks().slice(1)
 
   return (
     <footer>
@@ -29,9 +29,9 @@ export default function Footer() {
         </div>
         <div>
           <h3>Shop</h3>
-          {shopLinks.map(([name, url]) => (
-            <Link key={url} to={url}>
-              {name}
+          {shopLinks.map(({ _id, label, link }) => (
+            <Link key={_id} to={link}>
+              {label}
             </Link>
           ))}
           <Link to="/collections">Collections</Link>
