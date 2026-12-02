@@ -13,12 +13,33 @@ export default function SearchBar({ id = 'header-search', label = 'Search produc
   const location = useLocation()
   const navigate = useNavigate()
   const field = useRef(null)
+  const formRef = useRef(null)
   const urlQuery = queryFromUrl(location.pathname, location.search)
   const [term, setTerm] = useState(urlQuery)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     setTerm(urlQuery)
   }, [urlQuery])
+
+  // Touching the icon reveals a short pill that grows to its left; clicking
+  // outside or Escape collapses it back to just the icon.
+  useEffect(() => {
+    if (!open) return
+    field.current?.focus()
+    function onPointerDown(event) {
+      if (!formRef.current?.contains(event.target)) setOpen(false)
+    }
+    function onKeyDown(event) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
 
   function go(value) {
     const params = new URLSearchParams(location.pathname === '/shop' ? location.search : '')
@@ -32,9 +53,14 @@ export default function SearchBar({ id = 'header-search', label = 'Search produc
 
   function submit(event) {
     event.preventDefault()
+    if (!open) {
+      setOpen(true)
+      return
+    }
     // Blank text is ignored unless it clears an applied search.
     if (!term.trim() && !urlQuery) return
     go(term)
+    setOpen(false)
   }
 
   function clear() {
@@ -44,8 +70,7 @@ export default function SearchBar({ id = 'header-search', label = 'Search produc
   }
 
   return (
-    <form className="header-search" role="search" onSubmit={submit}>
-      <Search className="header-search-icon" size={17} aria-hidden="true" />
+    <form ref={formRef} className={'header-search' + (open ? ' is-open' : '')} role="search" onSubmit={submit}>
       <input
         ref={field}
         id={id}
@@ -56,14 +81,21 @@ export default function SearchBar({ id = 'header-search', label = 'Search produc
         aria-label={label}
         autoComplete="off"
         enterKeyHint="search"
+        tabIndex={open ? 0 : -1}
       />
-      {term !== '' && (
+      {open && term !== '' && (
         <button type="button" className="icon header-search-clear" aria-label="Clear search" onClick={clear}>
           <X size={15} aria-hidden="true" />
         </button>
       )}
-      <button type="submit" className="icon header-search-submit" aria-label="Search products">
-        <Search size={17} aria-hidden="true" />
+      <span className="header-search-divider" aria-hidden="true" />
+      <button
+        type="submit"
+        className="icon header-search-toggle"
+        aria-label={open ? 'Search products' : 'Search'}
+        aria-expanded={open}
+      >
+        <Search aria-hidden="true" />
       </button>
     </form>
   )

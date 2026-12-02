@@ -16,11 +16,11 @@ export default function Header({ cartCount = 0, onMenuClick }) {
         <button className="icon mobile-menu" type="button" aria-label="Open navigation" onClick={onMenuClick}>
           <Menu aria-hidden="true" />
         </button>
-        <Link to="/" aria-label="The Dripp Store home">
+        <Link to="/" aria-label="The Dripp Store home" className="header-brand">
           <Wordmark />
         </Link>
-        <SearchBar id="header-search" label="Search products" />
         <div className="actions">
+          <SearchBar id="header-search" label="Search products" />
           <NavLink className="icon account" aria-label="Account" to={accountPath}>
             <UserRound aria-hidden="true" />
           </NavLink>
@@ -31,10 +31,6 @@ export default function Header({ cartCount = 0, onMenuClick }) {
         </div>
       </div>
       <NavBar />
-      {/* Mobile keeps the search inline beneath the brand row. */}
-      <div className="header-search-row">
-        <SearchBar id="header-search-mobile" label="Search products" />
-      </div>
     </header>
   )
 }

@@ -1,46 +1,5 @@
 [
   {
-    "id": "b1",
-    "placement": "hero",
-    "eyebrow": "THE STREETWEAR COLLECTION",
-    "title": "WEAR YOUR VIBE.",
-    "text": "Printed tees, oversized fits and streetwear for wherever the day takes you.",
-    "link": "/shop",
-    "imageUrl": "/images/banners/hero.webp",
-    "imageUrlMobile": "/images/banners/hero-mobile.webp",
-    "imagePrompt": "black and white photo, young man in washed black printed tee and beanie, on right side, graffiti concrete wall, empty space left, wide"
-  },
-  {
-    "id": "b1b",
-    "placement": "hero",
-    "eyebrow": "OVERSIZED EDIT",
-    "title": "FLAT 20% OFF.",
-    "text": "On every oversized tee this week only. Drop into something looser.",
-    "link": "/shop?category=oversized",
-    "imageUrl": "/images/categories/oversized.webp",
-    "imagePrompt": "model in oversized black graphic tee, concrete wall, muted editorial street photo"
-  },
-  {
-    "id": "b1c",
-    "placement": "hero",
-    "eyebrow": "WINTER DROP",
-    "title": "HOODIES FROM RS 999.",
-    "text": "Washed, zip and pullover hoodies built for the cold. Limited stock.",
-    "link": "/shop?category=hoodies",
-    "imageUrl": "/images/categories/hoodies.webp",
-    "imagePrompt": "model in washed grey hoodie, concrete stairs, muted editorial photo"
-  },
-  {
-    "id": "b1d",
-    "placement": "hero",
-    "eyebrow": "MATCH DAY",
-    "title": "NEW JERSEYS IN.",
-    "text": "Fresh football jerseys just landed. Gear up before they sell out.",
-    "link": "/shop?category=football-jerseys",
-    "imageUrl": "/images/categories/jerseys.webp",
-    "imagePrompt": "model in black and white striped jersey, old stadium seats, muted editorial photo"
-  },
-  {
     "id": "b2",
     "placement": "featured",
     "eyebrow": "FEATURED COLLECTION",
