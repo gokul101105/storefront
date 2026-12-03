@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Megaphone } from 'lucide-react'
 import { getTopBarMessages } from '../../services/contentService'
 
 const ROTATE_MS = 4500
@@ -33,6 +34,7 @@ export default function TopBar() {
 
   return (
     <div className="announce" role="status" aria-live="polite">
+      <Megaphone className="announce-icon" size={14} aria-hidden="true" />
       <span key={message._id} className="announce-message">
         {message.text}
       </span>

@@ -6,18 +6,26 @@ import CollectionShowcase from '../components/home/CollectionShowcase'
 import CustomDesignBanner from '../components/home/CustomDesignBanner'
 import FeatureStrip from '../components/home/FeatureStrip'
 import { getBannerByPlacement, getHeroBanners } from '../services/bannerService'
-import { getCategories } from '../services/categoryService'
+import { getHomeCategories } from '../services/categoryService'
 
 export default function Home() {
   const [heroBanners, setHeroBanners] = useState([])
+  const [categories, setCategories] = useState([])
   const custom = getBannerByPlacement('custom')
-  const categories = getCategories()
 
   useEffect(() => {
     let current = true
     getHeroBanners()
       .then((banners) => { if (current) setHeroBanners(banners) })
       .catch(() => { if (current) setHeroBanners([]) })
+    return () => { current = false }
+  }, [])
+
+  useEffect(() => {
+    let current = true
+    getHomeCategories()
+      .then((rows) => { if (current) setCategories(rows) })
+      .catch(() => { if (current) setCategories([]) })
     return () => { current = false }
   }, [])
 
