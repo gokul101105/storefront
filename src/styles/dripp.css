@@ -324,42 +324,35 @@ small {
   animation: announce-icon-pulse 1.8s ease-in-out infinite;
 }
 
-/* Each message crossfades/slides in on its own turn, then gives a quick
-   double-blink every few seconds while it sits still — a recurring nudge
-   rather than a one-off entrance, without ever reading as a ticker scroll. */
-.announce-message {
-  display: inline-block;
-  animation:
-    announce-in 0.5s ease,
-    announce-blink 5s ease-in-out 1s infinite;
+/* All messages run as one continuous line, looping seamlessly — the classic
+   duplicate-copy marquee trick: the track holds the text twice back to back
+   and slides left by exactly one copy's width, so the loop point is invisible. */
+.announce-marquee {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 
-@keyframes announce-in {
+.announce-track {
+  display: flex;
+  width: max-content;
+  animation: announce-scroll 22s linear infinite;
+}
+
+.announce-loop {
+  flex: none;
+  white-space: nowrap;
+  padding-right: 3em;
+}
+
+@keyframes announce-scroll {
   from {
-    opacity: 0;
-    transform: translateY(55%);
+    transform: translateX(0);
   }
 
   to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes announce-blink {
-  0%,
-  84%,
-  100% {
-    opacity: 1;
-  }
-
-  87%,
-  93% {
-    opacity: 0.25;
-  }
-
-  90% {
-    opacity: 1;
+    transform: translateX(-50%);
   }
 }
 
@@ -390,7 +383,7 @@ small {
 @media (prefers-reduced-motion: reduce) {
   .announce,
   .announce-icon,
-  .announce-message {
+  .announce-track {
     animation: none;
   }
 }
@@ -758,39 +751,43 @@ header {
   margin-bottom: 28px;
 }
 
+/* Same family/size/tracking as the "Category" heading below it, just not
+   bold — a lighter echo of the same type, not a separate small label. */
 .category-eyebrow {
   margin: 0;
-  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: clamp(2.25rem, 3.5vw, 3.55rem);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+  text-transform: uppercase;
 }
 
 .category-head h2 {
   margin: 2px 0 0;
-  position: relative;
-  display: inline-block;
-  padding-bottom: 16px;
-}
-
-.category-head h2::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: min(220px, 70%);
-  height: 4px;
-  background: #d9674a;
 }
 
 .category-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
   gap: 24px;
-  align-items: end;
+  align-items: flex-end;
+  overflow-x: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.category-grid:active {
+  cursor: grabbing;
+}
+
+.category-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .category {
   display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
   gap: 18px;
@@ -814,11 +811,6 @@ header {
 
 .category:hover img {
   transform: scale(1.04);
-}
-
-.category-all {
-  display: inline-block;
-  margin-top: 28px;
 }
 
 .product-grid {
@@ -2244,8 +2236,7 @@ th {
   }
 
   .category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px 12px;
+    gap: 16px;
   }
 
   .footer-grid {
@@ -2441,18 +2432,14 @@ th {
     align-self: flex-end;
   }
 
-  .category-grid,
   .product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-  }
-
-  .product-grid {
     row-gap: 22px;
   }
 
   .category-grid {
-    row-gap: 18px;
+    gap: 12px;
   }
 
   .category h3 {

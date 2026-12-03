@@ -2,9 +2,11 @@ import banners from '../data/banners.json'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000'
 
-function resolveAssetUrl(url) {
-  if (!url || /^(https?:)?\/\//i.test(url)) return url
-  return API_URL + url
+// Only admin-uploaded images (served from the backend's /uploads) need the
+// API origin prefixed; seeded /images/... paths are served by the storefront
+// itself and must stay untouched.
+function resolveUploadUrl(url) {
+  return url && url.startsWith('/uploads/') ? API_URL + url : url
 }
 
 export function getBanners() {
@@ -25,7 +27,7 @@ export async function getHeroBanners() {
   const data = await response.json()
   return data.map((banner) => ({
     ...banner,
-    imageUrl: resolveAssetUrl(banner.imageUrl),
-    imageUrlMobile: resolveAssetUrl(banner.imageUrlMobile)
+    imageUrl: resolveUploadUrl(banner.imageUrl),
+    imageUrlMobile: resolveUploadUrl(banner.imageUrlMobile)
   }))
 }

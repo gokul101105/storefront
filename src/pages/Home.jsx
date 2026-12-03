@@ -32,7 +32,7 @@ export default function Home() {
   return (
     <div className="page-home">
       <HeroBanner banners={heroBanners} />
-      <CategoryGrid categories={categories} limit={5} />
+      <CategoryGrid categories={categories} />
       <ProductSection title="New Arrivals" tag="new" limit={8} />
       <ProductSection title="Bestsellers" tag="bestseller" limit={8} />
       <CollectionShowcase />

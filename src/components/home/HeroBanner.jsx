@@ -5,12 +5,6 @@ import Eyebrow from '../shared/Eyebrow'
 
 const AUTOPLAY_MS = 6000
 
-// Mongo-backed banners only serialize `_id` (the `id` virtual isn't included
-// in the API's JSON output); static/demo banner data uses a plain `id`
-// string. Fall back across both so every banner keeps one stable, unique key
-// regardless of which source it came from.
-const bannerKey = (banner) => banner.id ?? banner._id
-
 export default function HeroBanner({ banners }) {
   const [index, setIndex] = useState(0)
 
@@ -31,7 +25,7 @@ export default function HeroBanner({ banners }) {
   return (
     <section className="hero">
       <div className="hero-track" style={{ transform: `translateX(-${index * 100}%)` }}>
-        {banners.map((banner) => {
+        {banners.map((banner, slide) => {
           const link = typeof banner.link === 'string' && banner.link.trim().startsWith('/') ? banner.link.trim() : '/'
           // The display title breaks before its last word, as in the design.
           const words = banner.title.split(' ')
@@ -39,13 +33,13 @@ export default function HeroBanner({ banners }) {
           const firstLine = words.length > 1 ? words.slice(0, -1).join(' ') : banner.title
 
           return (
-            <div className="hero-slide" key={bannerKey(banner)}>
+            <div className="hero-slide" key={banner._id}>
               <picture>
                 {banner.imageUrlMobile && <source media="(max-width:650px)" srcSet={banner.imageUrlMobile} />}
                 <img
                   src={banner.imageUrl}
                   alt={banner.title}
-                  fetchPriority={banner.id === banners[index].id ? 'high' : 'auto'}
+                  fetchPriority={slide === index ? 'high' : 'auto'}
                   decoding="async"
                   width="1600"
                   height="800"
@@ -97,7 +91,7 @@ export default function HeroBanner({ banners }) {
           <div className="hero-dots" role="tablist" aria-label="Hero offers">
             {banners.map((b, i) => (
               <button
-                key={bannerKey(b)}
+                key={b._id}
                 type="button"
                 role="tab"
                 aria-selected={i === index}
