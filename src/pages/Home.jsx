@@ -6,12 +6,12 @@ import CollectionShowcase from '../components/home/CollectionShowcase'
 import CustomDesignBanner from '../components/home/CustomDesignBanner'
 import FeatureStrip from '../components/home/FeatureStrip'
 import { getBannerByPlacement, getHeroBanners } from '../services/bannerService'
-import { getCategories } from '../services/categoryService'
+import { getHomeCategories } from '../services/categoryService'
 
 export default function Home() {
   const [heroBanners, setHeroBanners] = useState([])
+  const [categories, setCategories] = useState([])
   const custom = getBannerByPlacement('custom')
-  const categories = getCategories()
 
   useEffect(() => {
     let current = true
@@ -21,10 +21,18 @@ export default function Home() {
     return () => { current = false }
   }, [])
 
+  useEffect(() => {
+    let current = true
+    getHomeCategories()
+      .then((rows) => { if (current) setCategories(rows) })
+      .catch(() => { if (current) setCategories([]) })
+    return () => { current = false }
+  }, [])
+
   return (
     <div className="page-home">
       <HeroBanner banners={heroBanners} />
-      <CategoryGrid categories={categories} limit={5} />
+      <CategoryGrid categories={categories} />
       <ProductSection title="New Arrivals" tag="new" limit={8} />
       <ProductSection title="Bestsellers" tag="bestseller" limit={8} />
       <CollectionShowcase />

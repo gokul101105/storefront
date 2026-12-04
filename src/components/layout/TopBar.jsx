@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Megaphone } from 'lucide-react'
 import { getTopBarMessages } from '../../services/contentService'
-
-const ROTATE_MS = 4500
 
 export default function TopBar() {
   const [messages, setMessages] = useState([])
-  const [index, setIndex] = useState(0)
 
   useEffect(() => {
     let current = true
@@ -21,21 +19,19 @@ export default function TopBar() {
     }
   }, [])
 
-  useEffect(() => {
-    if (messages.length <= 1) return
-    const timer = setInterval(() => setIndex((i) => (i + 1) % messages.length), ROTATE_MS)
-    return () => clearInterval(timer)
-  }, [messages.length])
-
   if (messages.length === 0) return null
 
-  const message = messages[index % messages.length]
+  const line = messages.map((m) => m.text).join('   •   ')
 
   return (
-    <div className="announce" role="status" aria-live="polite">
-      <span key={message._id} className="announce-message">
-        {message.text}
-      </span>
+    <div className="announce" role="status" aria-label={messages.map((m) => m.text).join('. ')}>
+      <Megaphone className="announce-icon" size={14} aria-hidden="true" />
+      <div className="announce-marquee">
+        <div className="announce-track" aria-hidden="true">
+          <span className="announce-loop">{line}</span>
+          <span className="announce-loop">{line}</span>
+        </div>
+      </div>
     </div>
   )
 }

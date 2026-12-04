@@ -7,7 +7,7 @@
 
   /* Neutrals */
   --color-muted: #666666;
-  --color-background: #f8f6f0;
+  --color-background: #ffffff;
   --color-surface: #ffffff;
   --color-stage: #ebe9e4;
   --color-divider: #d8d6d0;
@@ -33,8 +33,6 @@ html {
 body {
   margin: 0;
   background-color: var(--color-background);
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMjAnIGhlaWdodD0nMTIwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC44JyBudW1PY3RhdmVzPScyJyBzdGl0Y2hUaWxlcz0nc3RpdGNoJy8+PGZlQ29sb3JNYXRyaXggdHlwZT0nc2F0dXJhdGUnIHZhbHVlcz0nMCcvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIGZpbHRlcj0ndXJsKCNuKScgb3BhY2l0eT0nMC4wNScvPjwvc3ZnPg==");
-  background-repeat: repeat;
   color: var(--color-ink);
   font:
     16px/1.5 Arial,
@@ -303,6 +301,10 @@ small {
 }
 
 .announce {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   background: var(--color-ink);
   color: #fff;
   text-align: center;
@@ -311,29 +313,77 @@ small {
   letter-spacing: 0.035em;
   padding: 7px 12px;
   overflow: hidden;
+  animation: announce-glow 2.6s ease-in-out infinite;
 }
 
-/* Each message crossfades/slides in on its own turn; nothing moves
-   continuously, so it never reads as a news-ticker marquee. */
-.announce-message {
-  display: inline-block;
-  animation: announce-in 0.5s ease;
+/* A small icon pulses continuously to catch the eye without the text itself
+   ever moving — stays attention-grabbing without reading as a ticker. */
+.announce-icon {
+  flex: none;
+  color: var(--color-accent);
+  animation: announce-icon-pulse 1.8s ease-in-out infinite;
 }
 
-@keyframes announce-in {
+/* All messages run as one continuous line, looping seamlessly — the classic
+   duplicate-copy marquee trick: the track holds the text twice back to back
+   and slides left by exactly one copy's width, so the loop point is invisible. */
+.announce-marquee {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.announce-track {
+  display: flex;
+  width: max-content;
+  animation: announce-scroll 22s linear infinite;
+}
+
+.announce-loop {
+  flex: none;
+  white-space: nowrap;
+  padding-right: 3em;
+}
+
+@keyframes announce-scroll {
   from {
-    opacity: 0;
-    transform: translateY(55%);
+    transform: translateX(0);
   }
 
   to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes announce-icon-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: scale(1.3);
     opacity: 1;
-    transform: translateY(0);
+  }
+}
+
+@keyframes announce-glow {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+
+  50% {
+    box-shadow: inset 0 0 26px 2px rgba(255, 255, 255, 0.1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .announce-message {
+  .announce,
+  .announce-icon,
+  .announce-track {
     animation: none;
   }
 }
@@ -701,39 +751,43 @@ header {
   margin-bottom: 28px;
 }
 
+/* Same family/size/tracking as the "Category" heading below it, just not
+   bold — a lighter echo of the same type, not a separate small label. */
 .category-eyebrow {
   margin: 0;
-  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: clamp(2.25rem, 3.5vw, 3.55rem);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+  text-transform: uppercase;
 }
 
 .category-head h2 {
   margin: 2px 0 0;
-  position: relative;
-  display: inline-block;
-  padding-bottom: 16px;
-}
-
-.category-head h2::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: min(220px, 70%);
-  height: 4px;
-  background: #d9674a;
 }
 
 .category-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
   gap: 24px;
-  align-items: end;
+  align-items: flex-end;
+  overflow-x: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.category-grid:active {
+  cursor: grabbing;
+}
+
+.category-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .category {
   display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
   gap: 18px;
@@ -757,11 +811,6 @@ header {
 
 .category:hover img {
   transform: scale(1.04);
-}
-
-.category-all {
-  display: inline-block;
-  margin-top: 28px;
 }
 
 .product-grid {
@@ -2187,8 +2236,7 @@ th {
   }
 
   .category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px 12px;
+    gap: 16px;
   }
 
   .footer-grid {
@@ -2384,18 +2432,14 @@ th {
     align-self: flex-end;
   }
 
-  .category-grid,
   .product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-  }
-
-  .product-grid {
     row-gap: 22px;
   }
 
   .category-grid {
-    row-gap: 18px;
+    gap: 12px;
   }
 
   .category h3 {
