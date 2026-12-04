@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ImageWithFallback from '../components/shared/ImageWithFallback'
 import ProductGrid from '../components/listing/ProductGrid'
@@ -7,6 +8,21 @@ import { getCollectionBySlug, getCollectionProducts } from '../services/collecti
 export default function CollectionDetail() {
   const { slug } = useParams()
   const collection = getCollectionBySlug(slug)
+  const [products, setProducts] = useState([])
+
+  useEffect(() => {
+    let current = true
+    getCollectionProducts(slug)
+      .then((rows) => {
+        if (current) setProducts(rows)
+      })
+      .catch(() => {
+        if (current) setProducts([])
+      })
+    return () => {
+      current = false
+    }
+  }, [slug])
 
   if (!collection) {
     return (
@@ -23,8 +39,6 @@ export default function CollectionDetail() {
       </div>
     )
   }
-
-  const products = getCollectionProducts(slug)
 
   return (
     <>

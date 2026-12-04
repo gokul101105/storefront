@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ImageGallery from '../components/product/ImageGallery'
 import ProductInfo from '../components/product/ProductInfo'
@@ -9,10 +9,31 @@ import { getCategories } from '../services/categoryService'
 
 export default function ProductDetail() {
   const { slug } = useParams()
-  const product = getProductBySlug(slug)
-  const colors = product?.colors ?? []
-  const [colorName, setColorName] = useState(colors[0]?.name ?? product?.color)
-  const activeImage = colors.find((c) => c.name === colorName)?.imageUrl ?? product?.imageUrl
+  // undefined = not fetched yet, null = fetched and doesn't exist.
+  const [product, setProduct] = useState(undefined)
+  const [userColorName, setUserColorName] = useState(null)
+
+  useEffect(() => {
+    let current = true
+    // Reset synchronously so navigating between two product pages (same
+    // route component, no remount) doesn't show the previous product's
+    // data/colour mid-fetch — intentional, not deferrable to a callback.
+    // eslint-disable-next-line react/set-state-in-effect
+    setProduct(undefined)
+    setUserColorName(null)
+    getProductBySlug(slug)
+      .then((result) => {
+        if (current) setProduct(result)
+      })
+      .catch(() => {
+        if (current) setProduct(null)
+      })
+    return () => {
+      current = false
+    }
+  }, [slug])
+
+  if (product === undefined) return null
 
   if (!product) {
     return (
@@ -30,6 +51,13 @@ export default function ProductDetail() {
     )
   }
 
+  const colors = product.colors ?? []
+  // Falls back to the first swatch (then the product's own default colour)
+  // until the shopper picks one — recomputed every render so it's always
+  // correct once `product` arrives, instead of being locked in by a
+  // useState initializer that ran before the fetch resolved.
+  const colorName = userColorName ?? colors[0]?.name ?? product.color
+  const activeImage = colors.find((c) => c.name === colorName)?.imageUrl ?? product.imageUrl
   const category = getCategories().find((c) => c.slug === product.category)
 
   return (
@@ -41,7 +69,7 @@ export default function ProductDetail() {
         </p>
         <div className="detail-grid">
           <ImageGallery images={[activeImage]} alt={`${product.name} in ${colorName}`} />
-          <ProductInfo product={product} colors={colors} colorName={colorName} onColorChange={setColorName} />
+          <ProductInfo product={product} colors={colors} colorName={colorName} onColorChange={setUserColorName} />
         </div>
       </div>
       <RelatedProducts product={product} />

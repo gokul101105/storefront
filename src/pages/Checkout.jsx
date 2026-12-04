@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { getCartTotals } from '../lib/cartTotals'
+import { getProducts } from '../services/productService'
 import { getAddresses, saveAddress } from '../services/userService'
 import { createOrder } from '../services/orderService'
 import AddressCard from '../components/checkout/AddressCard'
@@ -20,15 +21,30 @@ export default function Checkout() {
   const [addresses, setAddresses] = useState(getAddresses())
   const [selectedId, setSelectedId] = useState(addresses.find((a) => a.isDefault)?.id ?? addresses[0]?.id)
   const [showForm, setShowForm] = useState(false)
+  const [products, setProducts] = useState(null)
 
-  const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode)
+  useEffect(() => {
+    let current = true
+    getProducts()
+      .then((rows) => {
+        if (current) setProducts(rows)
+      })
+      .catch(() => {
+        if (current) setProducts([])
+      })
+    return () => {
+      current = false
+    }
+  }, [])
 
   // Guests may use the bag; sign-in is required only here.
   useEffect(() => {
     if (!isLoggedIn) navigate('/login', { state: { from: '/checkout' }, replace: true })
   }, [isLoggedIn, navigate])
 
-  if (!isLoggedIn) return null
+  if (!isLoggedIn || products === null) return null
+
+  const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode, products)
 
   if (lines.length === 0) {
     return (

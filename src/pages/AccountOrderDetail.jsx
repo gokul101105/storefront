@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getOrderById } from '../services/orderService'
 import { getProducts } from '../services/productService'
@@ -11,7 +11,23 @@ import { formatPrice, formatDate } from '../lib/format'
 export default function AccountOrderDetail() {
   const { id } = useParams()
   const [order, setOrder] = useState(getOrderById(id))
-  const products = getProducts()
+  const [products, setProducts] = useState([])
+
+  // Only used for a graceful product-name lookup below (falls back to the
+  // raw id while this is loading), so no loading gate is needed here.
+  useEffect(() => {
+    let current = true
+    getProducts()
+      .then((rows) => {
+        if (current) setProducts(rows)
+      })
+      .catch(() => {
+        if (current) setProducts([])
+      })
+    return () => {
+      current = false
+    }
+  }, [])
 
   if (!order) {
     return (

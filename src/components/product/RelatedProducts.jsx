@@ -1,10 +1,26 @@
+import { useEffect, useState } from 'react'
 import SectionHeader from '../shared/SectionHeader'
 import ProductGrid from '../listing/ProductGrid'
 import { getRelatedProducts } from '../../services/productService'
 
 export default function RelatedProducts({ product }) {
-  const related = getRelatedProducts(product, 4)
-  if (related.length === 0) return null
+  const [related, setRelated] = useState(null)
+
+  useEffect(() => {
+    let current = true
+    getRelatedProducts(product, 4)
+      .then((rows) => {
+        if (current) setRelated(rows)
+      })
+      .catch(() => {
+        if (current) setRelated([])
+      })
+    return () => {
+      current = false
+    }
+  }, [product])
+
+  if (!related || related.length === 0) return null
 
   return (
     <section className="wrap section">

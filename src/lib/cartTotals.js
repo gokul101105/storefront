@@ -1,9 +1,10 @@
-import { getProducts } from '../services/productService'
 import { validateCoupon } from '../services/couponService'
 import { calculateDiscount, calculateShipping, calculateTotal } from './pricing'
 
-export function getCartTotals(items, couponCode) {
-  const products = getProducts()
+// `products` is the already-fetched catalogue, passed in by the page
+// (Cart.jsx/Checkout.jsx) rather than fetched here — keeps this a pure
+// function instead of needing every caller to await it.
+export function getCartTotals(items, couponCode, products) {
   const lines = items
     .map((item) => ({ item, product: products.find((p) => p.id === item.productId) }))
     .filter((line) => line.product)

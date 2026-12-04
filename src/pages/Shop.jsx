@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import FilterPanel, { FilterToggle } from '../components/listing/FilterPanel'
 import SortSelect from '../components/listing/SortSelect'
@@ -8,6 +8,7 @@ import {
   getProducts,
   getProductsByIds,
   getSelectedProductIds,
+  getPriceBounds,
   filterProducts,
   sortProducts,
   paginateProducts,
@@ -19,10 +20,44 @@ const PER_PAGE = 12
 export default function Shop({ sectionTitle }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const allProducts = getProducts()
-  const colors = useMemo(() => [...new Set(allProducts.map((p) => p.color))].sort(), [allProducts])
+  const [allProducts, setAllProducts] = useState([])
+  const [curatedProducts, setCuratedProducts] = useState([])
   const productIds = getSelectedProductIds(searchParams)
   const curated = productIds.length > 0
+  const catalogue = curated ? curatedProducts : allProducts
+
+  useEffect(() => {
+    let current = true
+    getProducts()
+      .then((rows) => {
+        if (current) setAllProducts(rows)
+      })
+      .catch(() => {
+        if (current) setAllProducts([])
+      })
+    return () => {
+      current = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!curated) return
+    let current = true
+    getProductsByIds(productIds)
+      .then((rows) => {
+        if (current) setCuratedProducts(rows)
+      })
+      .catch(() => {
+        if (current) setCuratedProducts([])
+      })
+    return () => {
+      current = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [curated, productIds.join(',')])
+
+  const colors = useMemo(() => [...new Set(allProducts.map((p) => p.color))].sort(), [allProducts])
+  const priceBounds = useMemo(() => (allProducts.length ? getPriceBounds(allProducts) : { min: 0, max: 0 }), [allProducts])
 
   const filters = {
     category: searchParams.get('category') || undefined,
@@ -40,7 +75,6 @@ export default function Shop({ sectionTitle }) {
   const title = sectionTitle ?? activeSection?.[1] ?? activeCategory?.name ?? 'Shop All'
   const hasFilters = curated || Object.entries(filters).some(([key, value]) => key !== 'q' && value)
 
-  const catalogue = curated ? getProductsByIds(productIds) : allProducts
   const filtered = filterProducts(catalogue, filters, { curated })
   const sorted = sortProducts(filtered, sort)
   const { items, totalPages } = paginateProducts(sorted, page, PER_PAGE)
@@ -81,6 +115,7 @@ export default function Shop({ sectionTitle }) {
           filters={filters}
           curated={curated}
           colors={colors}
+          bounds={priceBounds}
           open={filtersOpen}
           onToggle={filtersOpen ? () => setFiltersOpen(false) : undefined}
           onChange={(nextFilters) => updateParams({ ...nextFilters, sort, q: filters.q })}
@@ -88,7 +123,7 @@ export default function Shop({ sectionTitle }) {
         />
 
         <div className="shop-listing">
-          <ProductGrid products={items} filtered={hasFilters || Boolean(filters.q)} hidePhoto />
+          <ProductGrid products={items} filtered={hasFilters || Boolean(filters.q)} />
 
           {totalPages > 1 && (
             <nav className="pagination" aria-label="Pagination">

@@ -1,4 +1,51 @@
-import products from '../data/products.json'
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000'
+
+function resolveUploadUrl(url) {
+  return url && url.startsWith('/uploads/') ? API_URL + url : url
+}
+
+// Maps the admin/backend's richer variant-based shape onto the simple
+// single-color-plus-swatches shape every storefront component already
+// expects — the first variant is the product's default color/stock,
+// `colors[]` provides the swatches (hex omitted; ProductCard already
+// falls back to SWATCH_HEX[name] when hex is absent).
+function toStorefrontProduct(raw) {
+  const [primary] = raw.variants ?? []
+  return {
+    id: raw.id,
+    slug: raw.slug,
+    name: raw.name,
+    category: raw.category,
+    price: raw.price,
+    mrp: raw.mrp,
+    tags: raw.tags ?? [],
+    color: primary?.color,
+    stock: primary?.stock ?? {},
+    imageUrl: resolveUploadUrl(raw.imageUrl),
+    colors: (raw.variants ?? []).map((variant) => ({
+      name: variant.color,
+      imageUrl: resolveUploadUrl(variant.images?.[0]?.url ?? raw.imageUrl),
+    })),
+  }
+}
+
+// Shared across getProducts/getProductsByIds/getRelatedProducts so multiple
+// consumers on the same page trigger one network request, not one each —
+// mirrors contentService.js's getMenuLinks in-flight-dedup pattern.
+let allRequest = null
+function fetchAllProducts() {
+  allRequest ??= fetch(`${API_URL}/api/products?active=true`)
+    .then((response) => {
+      if (!response.ok) throw new Error('Could not load products.')
+      return response.json()
+    })
+    .then((rows) => rows.map(toStorefrontProduct))
+    .catch((error) => {
+      allRequest = null
+      throw error
+    })
+  return allRequest
+}
 
 export const SHOP_SECTION_TAGS = [
   ['new', 'New Arrivals'],
@@ -11,15 +58,18 @@ export const SHOP_SECTION_TAGS = [
 ]
 
 export function getProducts() {
-  return products
+  return fetchAllProducts()
 }
 
-export function getProductBySlug(slug) {
-  return products.find((p) => p.slug === slug) ?? null
+export async function getProductBySlug(slug) {
+  const response = await fetch(`${API_URL}/api/products/${slug}?active=true`)
+  if (!response.ok) return null
+  return toStorefrontProduct(await response.json())
 }
 
-export function getProductsByIds(ids) {
-  return ids.map((id) => products.find((p) => p.id === id)).filter(Boolean)
+export async function getProductsByIds(ids) {
+  const all = await fetchAllProducts()
+  return ids.map((id) => all.find((p) => p.id === id)).filter(Boolean)
 }
 
 export function getSelectedProductIds(searchParams) {
@@ -27,10 +77,9 @@ export function getSelectedProductIds(searchParams) {
   return [...new Set(ids.split(',').map((id) => id.trim()).filter(Boolean))]
 }
 
-export function getRelatedProducts(product, limit = 4) {
-  return products
-    .filter((p) => p.category === product.category && p.id !== product.id)
-    .slice(0, limit)
+export async function getRelatedProducts(product, limit = 4) {
+  const all = await fetchAllProducts()
+  return all.filter((p) => p.category === product.category && p.id !== product.id).slice(0, limit)
 }
 
 export function isSoldOut(product) {
@@ -41,7 +90,10 @@ export function isNew(product) {
   return product.tags.includes('new')
 }
 
-export function getPriceBounds() {
+// Now a pure function over an already-fetched array (dependency injection) —
+// callers fetch products once and pass the array in, instead of this
+// re-fetching the whole catalogue just to read price bounds.
+export function getPriceBounds(products) {
   const prices = products.map((p) => p.price)
   return { min: Math.min(...prices), max: Math.max(...prices) }
 }

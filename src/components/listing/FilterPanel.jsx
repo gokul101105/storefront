@@ -1,6 +1,6 @@
 import { SlidersHorizontal } from 'lucide-react'
 import { getCategories } from '../../services/categoryService'
-import { getPriceBounds, SHOP_SECTION_TAGS } from '../../services/productService'
+import { SHOP_SECTION_TAGS } from '../../services/productService'
 import { formatPrice } from '../../lib/format'
 
 const SIZES = ['S', 'M', 'L', 'XL']
@@ -10,9 +10,10 @@ const TAGS = [
 ]
 
 // Filter values live in the URL; this panel only reads them and reports changes.
-export default function FilterPanel({ filters, onChange, onClear, colors, open, onToggle, curated = false }) {
+// Price bounds come from the shop page's already-fetched product list rather
+// than this panel re-fetching the whole catalogue itself.
+export default function FilterPanel({ filters, onChange, onClear, colors, bounds, open, onToggle, curated = false }) {
   const categories = getCategories()
-  const bounds = getPriceBounds()
   const minPrice = filters.minPrice ? Number(filters.minPrice) : bounds.min
   const maxPrice = filters.maxPrice ? Number(filters.maxPrice) : bounds.max
 

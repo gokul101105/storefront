@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { getCartTotals } from '../lib/cartTotals'
+import { getProducts } from '../services/productService'
 import CartItem from '../components/cart/CartItem'
 import CouponBox from '../components/cart/CouponBox'
 import PriceSummary from '../components/cart/PriceSummary'
@@ -12,8 +14,25 @@ export default function Cart() {
   const updateQty = useCartStore((s) => s.updateQty)
   const removeItem = useCartStore((s) => s.removeItem)
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
+  const [products, setProducts] = useState(null)
 
-  const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode)
+  useEffect(() => {
+    let current = true
+    getProducts()
+      .then((rows) => {
+        if (current) setProducts(rows)
+      })
+      .catch(() => {
+        if (current) setProducts([])
+      })
+    return () => {
+      current = false
+    }
+  }, [])
+
+  if (products === null) return null
+
+  const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode, products)
 
   if (lines.length === 0) {
     return (

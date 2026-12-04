@@ -9,7 +9,7 @@ export function getCollectionBySlug(slug) {
   return collections.find((c) => c.slug === slug) ?? null
 }
 
-export function getCollectionProducts(slug) {
+export async function getCollectionProducts(slug) {
   const collection = getCollectionBySlug(slug)
   if (!collection) return []
   return getProductsByIds(collection.productIds)

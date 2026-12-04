@@ -5,10 +5,10 @@ import { formatPrice, percentOff } from '../../lib/format'
 import { isSoldOut, isNew } from '../../services/productService'
 import { SWATCH_HEX } from '../../lib/swatches'
 
-// Home's New Arrivals/Bestsellers pass hidePhoto so the placeholder
-// illustration mock data ships with never shows there — an "Add photo" tag
-// stands in instead, rather than leaving the card looking empty.
-export default function ProductCard({ product, hidePhoto = false }) {
+// A product with no real photo uploaded yet shows an "Add photo" tag
+// instead of a blank/broken image — once an admin uploads one, imageUrl is
+// set and the real photo takes over automatically.
+export default function ProductCard({ product }) {
   const soldOut = isSoldOut(product)
   const off = percentOff(product.price, product.mrp)
 
@@ -16,7 +16,7 @@ export default function ProductCard({ product, hidePhoto = false }) {
     <article className="product-card">
       <Link to={`/products/${product.slug}`}>
         <div className="product-photo">
-          {hidePhoto ? (
+          {!product.imageUrl ? (
             <span className="product-photo-placeholder">
               <ImagePlus size={26} aria-hidden="true" />
               Add photo
