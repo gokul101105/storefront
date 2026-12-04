@@ -6,18 +6,23 @@ import ProductGrid from '../components/listing/ProductGrid'
 import { getCategories } from '../services/categoryService'
 import {
   getProducts,
+  getProductsByIds,
+  getSelectedProductIds,
   filterProducts,
   sortProducts,
   paginateProducts,
+  SHOP_SECTION_TAGS,
 } from '../services/productService'
 
 const PER_PAGE = 12
 
-export default function Shop() {
+export default function Shop({ sectionTitle }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const allProducts = getProducts()
   const colors = useMemo(() => [...new Set(allProducts.map((p) => p.color))].sort(), [allProducts])
+  const productIds = getSelectedProductIds(searchParams)
+  const curated = productIds.length > 0
 
   const filters = {
     category: searchParams.get('category') || undefined,
@@ -28,12 +33,15 @@ export default function Shop() {
     tag: searchParams.get('tag') || undefined,
     q: searchParams.get('q') || undefined,
   }
-  const sort = searchParams.get('sort') || 'newest'
+  const sort = searchParams.get('sort') || (curated ? 'selected' : 'newest')
   const page = Number(searchParams.get('page') || 1)
   const activeCategory = getCategories().find((c) => c.slug === filters.category)
-  const hasFilters = Object.entries(filters).some(([key, value]) => key !== 'q' && value)
+  const activeSection = SHOP_SECTION_TAGS.find(([tag]) => tag === filters.tag)
+  const title = sectionTitle ?? activeSection?.[1] ?? activeCategory?.name ?? 'Shop All'
+  const hasFilters = curated || Object.entries(filters).some(([key, value]) => key !== 'q' && value)
 
-  const filtered = filterProducts(allProducts, filters)
+  const catalogue = curated ? getProductsByIds(productIds) : allProducts
+  const filtered = filterProducts(catalogue, filters, { curated })
   const sorted = sortProducts(filtered, sort)
   const { items, totalPages } = paginateProducts(sorted, page, PER_PAGE)
 
@@ -42,16 +50,20 @@ export default function Shop() {
     Object.entries(next).forEach(([key, value]) => {
       if (value) params.set(key, value)
     })
+    if (curated) {
+      params.set('products', productIds.join(','))
+      if (filters.tag) params.set('tag', filters.tag)
+    }
     setSearchParams(params)
   }
 
   return (
     <div className="wrap shop-page">
       <p className="crumb">
-        <Link to="/">Home</Link> / {activeCategory ? activeCategory.name : 'Shop All'}
+        <Link to="/">Home</Link> / {title}
       </p>
       <h1 className="storefront-title shop-title">
-        {filters.q ? `Results for “${filters.q}”` : activeCategory ? activeCategory.name : 'Shop All'}
+        {filters.q ? `Results for “${filters.q}”` : title}
       </h1>
 
       <div className="shop-layout">
@@ -62,11 +74,12 @@ export default function Shop() {
               {filtered.length} product{filtered.length === 1 ? '' : 's'}
             </p>
           </div>
-          <SortSelect value={sort} onChange={(nextSort) => updateParams({ ...filters, sort: nextSort })} />
+          <SortSelect value={sort} curated={curated} onChange={(nextSort) => updateParams({ ...filters, sort: nextSort })} />
         </div>
 
         <FilterPanel
           filters={filters}
+          curated={curated}
           colors={colors}
           open={filtersOpen}
           onToggle={filtersOpen ? () => setFiltersOpen(false) : undefined}

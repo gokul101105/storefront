@@ -8,7 +8,8 @@
     "price": 499,
     "mrp": 799,
     "tags": [
-      "bestseller"
+      "bestseller",
+      "featured"
     ],
     "stock": {
       "S": 5,
@@ -45,7 +46,8 @@
     "price": 699,
     "mrp": 999,
     "tags": [
-      "new"
+      "new",
+      "back-in-stock"
     ],
     "stock": {
       "S": 3,
@@ -157,7 +159,8 @@
     "mrp": 1299,
     "tags": [
       "print",
-      "bestseller"
+      "bestseller",
+      "trending"
     ],
     "stock": {
       "S": 4,
@@ -268,7 +271,8 @@
     "mrp": 899,
     "tags": [
       "print",
-      "new"
+      "new",
+      "back-in-stock"
     ],
     "stock": {
       "S": 5,
@@ -377,7 +381,8 @@
     "price": 1399,
     "mrp": 1899,
     "tags": [
-      "bestseller"
+      "bestseller",
+      "featured"
     ],
     "stock": {
       "S": 3,
@@ -415,7 +420,8 @@
     "mrp": 1999,
     "tags": [
       "print",
-      "new"
+      "new",
+      "back-in-stock"
     ],
     "stock": {
       "S": 2,
@@ -487,7 +493,8 @@
     "price": 999,
     "mrp": 1399,
     "tags": [
-      "new"
+      "new",
+      "limited-edition"
     ],
     "stock": {
       "S": 5,
@@ -559,7 +566,8 @@
     "price": 999,
     "mrp": 1499,
     "tags": [
-      "bestseller"
+      "bestseller",
+      "trending"
     ],
     "stock": {
       "S": 4,
@@ -709,7 +717,8 @@
     "price": 799,
     "mrp": 1199,
     "tags": [
-      "bestseller"
+      "bestseller",
+      "featured"
     ],
     "stock": {
       "S": 6,
@@ -856,7 +865,8 @@
     "mrp": 1699,
     "tags": [
       "print",
-      "new"
+      "new",
+      "limited-edition"
     ],
     "stock": {
       "S": 3,
@@ -1218,7 +1228,8 @@
     "price": 1199,
     "mrp": 1699,
     "tags": [
-      "new"
+      "new",
+      "limited-edition"
     ],
     "stock": {
       "S": 2,
@@ -1256,7 +1267,8 @@
     "mrp": 1199,
     "tags": [
       "print",
-      "new"
+      "new",
+      "trending"
     ],
     "stock": {
       "S": 3,

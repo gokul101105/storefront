@@ -1,5 +1,15 @@
 import products from '../data/products.json'
 
+export const SHOP_SECTION_TAGS = [
+  ['new', 'New Arrivals'],
+  ['bestseller', 'Best Sellers'],
+  ['trending', 'Trending Now'],
+  ['featured', 'Featured Products'],
+  ['limited-edition', 'Limited Edition'],
+  ['back-in-stock', 'Back in Stock'],
+  ['offers', 'Offers'],
+]
+
 export function getProducts() {
   return products
 }
@@ -10,6 +20,11 @@ export function getProductBySlug(slug) {
 
 export function getProductsByIds(ids) {
   return ids.map((id) => products.find((p) => p.id === id)).filter(Boolean)
+}
+
+export function getSelectedProductIds(searchParams) {
+  const ids = searchParams.get('products') ?? ''
+  return [...new Set(ids.split(',').map((id) => id.trim()).filter(Boolean))]
 }
 
 export function getRelatedProducts(product, limit = 4) {
@@ -32,12 +47,15 @@ export function getPriceBounds() {
 }
 
 // filters: { category, size, color, minPrice, maxPrice, tag, q }
-export function filterProducts(list, filters = {}) {
+export function filterProducts(list, filters = {}, { curated = false } = {}) {
   return list.filter((p) => {
     if (filters.category && p.category !== filters.category) return false
     if (filters.size && (p.stock[filters.size] ?? 0) === 0) return false
     if (filters.color && p.color !== filters.color) return false
-    if (filters.tag && !p.tags.includes(filters.tag)) return false
+    if (filters.tag === 'offers') {
+      if (!(p.price < p.mrp)) return false
+    } else if (!curated && filters.tag && !p.tags.includes(filters.tag)) return false
+    if (filters.tag === 'back-in-stock' && isSoldOut(p)) return false
     if (filters.minPrice && p.price < Number(filters.minPrice)) return false
     if (filters.maxPrice && p.price > Number(filters.maxPrice)) return false
     if (filters.q) {

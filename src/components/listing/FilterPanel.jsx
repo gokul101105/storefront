@@ -1,17 +1,16 @@
 import { SlidersHorizontal } from 'lucide-react'
 import { getCategories } from '../../services/categoryService'
-import { getPriceBounds } from '../../services/productService'
+import { getPriceBounds, SHOP_SECTION_TAGS } from '../../services/productService'
 import { formatPrice } from '../../lib/format'
 
 const SIZES = ['S', 'M', 'L', 'XL']
 const TAGS = [
-  ['new', 'New'],
-  ['bestseller', 'Bestseller'],
+  ...SHOP_SECTION_TAGS,
   ['print', 'Print'],
 ]
 
 // Filter values live in the URL; this panel only reads them and reports changes.
-export default function FilterPanel({ filters, onChange, onClear, colors, open, onToggle }) {
+export default function FilterPanel({ filters, onChange, onClear, colors, open, onToggle, curated = false }) {
   const categories = getCategories()
   const bounds = getPriceBounds()
   const minPrice = filters.minPrice ? Number(filters.minPrice) : bounds.min
@@ -67,7 +66,7 @@ export default function FilterPanel({ filters, onChange, onClear, colors, open, 
           </select>
         </label>
 
-        <label>
+        {!curated && <label>
           Tag
           <select value={filters.tag ?? ''} onChange={(e) => set('tag', e.target.value)}>
             <option value="">All tags</option>
@@ -77,7 +76,7 @@ export default function FilterPanel({ filters, onChange, onClear, colors, open, 
               </option>
             ))}
           </select>
-        </label>
+        </label>}
 
         <fieldset className="shop-price-range">
           <legend>Price</legend>
