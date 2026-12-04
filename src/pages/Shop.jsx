@@ -88,7 +88,7 @@ export default function Shop({ sectionTitle }) {
         />
 
         <div className="shop-listing">
-          <ProductGrid products={items} filtered={hasFilters || Boolean(filters.q)} />
+          <ProductGrid products={items} filtered={hasFilters || Boolean(filters.q)} hidePhoto />
 
           {totalPages > 1 && (
             <nav className="pagination" aria-label="Pagination">

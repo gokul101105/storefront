@@ -33,8 +33,8 @@ export default function Home() {
     <div className="page-home">
       <HeroBanner banners={heroBanners} />
       <CategoryGrid categories={categories} />
-      <ProductSection title="New Arrivals" tag="new" limit={8} />
-      <ProductSection title="Bestsellers" tag="bestseller" limit={8} />
+      <ProductSection title="New Arrivals" tag="new" limit={5} className="new-arrivals" hidePhoto />
+      <ProductSection title="Bestsellers" tag="bestseller" limit={8} hidePhoto />
       <CollectionShowcase />
       <CustomDesignBanner banner={custom} />
       <FeatureStrip />

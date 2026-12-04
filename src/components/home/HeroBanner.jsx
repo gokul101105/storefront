@@ -1,19 +1,42 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Eyebrow from '../shared/Eyebrow'
 
 const AUTOPLAY_MS = 6000
+const RESUME_DELAY_MS = 4000
+const COMMIT_THRESHOLD = 0.25 // fraction of slide width needed to commit to the next/prev slide
 
 export default function HeroBanner({ banners }) {
   const [index, setIndex] = useState(0)
+  const [dragPx, setDragPx] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
+  const drag = useRef(null)
+  const trackRef = useRef(null)
+  const autoplayTimer = useRef(null)
+  const resumeTimer = useRef(null)
 
-  useEffect(() => {
+  function startAutoplay() {
+    clearInterval(autoplayTimer.current)
     if (banners.length <= 1) return
-    const timer = setInterval(() => {
+    autoplayTimer.current = setInterval(() => {
       setIndex((i) => (i + 1) % banners.length)
     }, AUTOPLAY_MS)
-    return () => clearInterval(timer)
+  }
+
+  function pauseAutoplay() {
+    clearInterval(autoplayTimer.current)
+    clearTimeout(resumeTimer.current)
+  }
+
+  function scheduleResume() {
+    clearTimeout(resumeTimer.current)
+    resumeTimer.current = setTimeout(startAutoplay, RESUME_DELAY_MS)
+  }
+
+  useEffect(() => {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startAutoplay()
+    return pauseAutoplay
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [banners.length])
 
   if (banners.length === 0) return null
@@ -22,9 +45,56 @@ export default function HeroBanner({ banners }) {
     setIndex((nextIndex + banners.length) % banners.length)
   }
 
+  function onPointerDown(event) {
+    if (banners.length <= 1) return
+    pauseAutoplay()
+    const width = trackRef.current.getBoundingClientRect().width
+    drag.current = { startX: event.clientX, pointerId: event.pointerId, moved: false, width }
+    setIsDragging(true)
+    trackRef.current.setPointerCapture(event.pointerId)
+  }
+
+  function onPointerMove(event) {
+    if (!drag.current) return
+    const delta = event.clientX - drag.current.startX
+    if (Math.abs(delta) > 3) drag.current.moved = true
+    setDragPx(delta)
+  }
+
+  function onPointerUp(event) {
+    trackRef.current?.releasePointerCapture(event.pointerId)
+    if (drag.current) {
+      // Positive delta = dragged right = reveal the previous slide.
+      const fraction = dragPx / drag.current.width
+      if (Math.abs(fraction) > COMMIT_THRESHOLD) goTo(fraction > 0 ? index - 1 : index + 1)
+      // Otherwise dragPx resets to 0 below and the transition re-enables, animating a free snap-back.
+    }
+    drag.current = null
+    setIsDragging(false)
+    setDragPx(0)
+    scheduleResume()
+  }
+
+  function onClickCapture(event) {
+    // A drag that ended on top of a link shouldn't trigger navigation.
+    if (drag.current?.moved) event.preventDefault()
+  }
+
   return (
     <section className="hero">
-      <div className="hero-track" style={{ transform: `translateX(-${index * 100}%)` }}>
+      <div
+        className="hero-track"
+        ref={trackRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={onPointerUp}
+        onClickCapture={onClickCapture}
+        style={{
+          transform: `translateX(calc(-${index * 100}% + ${dragPx}px))`,
+          transition: isDragging ? 'none' : undefined,
+        }}
+      >
         {banners.map((banner, slide) => {
           const link = typeof banner.link === 'string' && banner.link.trim().startsWith('/') ? banner.link.trim() : '/'
           // The display title breaks before its last word, as in the design.
@@ -43,6 +113,7 @@ export default function HeroBanner({ banners }) {
                   decoding="async"
                   width="1600"
                   height="800"
+                  draggable={false}
                 />
               </picture>
               <div className="hero-inner">
@@ -70,39 +141,20 @@ export default function HeroBanner({ banners }) {
       </div>
 
       {banners.length > 1 && (
-        <>
-          <button
-            type="button"
-            className="hero-arrow hero-arrow-prev"
-            aria-label="Previous offer"
-            onClick={() => goTo(index - 1)}
-          >
-            <ChevronLeft size={22} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="hero-arrow hero-arrow-next"
-            aria-label="Next offer"
-            onClick={() => goTo(index + 1)}
-          >
-            <ChevronRight size={22} aria-hidden="true" />
-          </button>
-
-          <div className="hero-dots" role="tablist" aria-label="Hero offers">
-            {banners.map((b, i) => (
-              <button
-                key={b._id}
-                type="button"
-                role="tab"
-                aria-selected={i === index}
-                aria-label={`Show offer ${i + 1}: ${b.title}`}
-                className="hero-dot"
-                data-active={i === index}
-                onClick={() => goTo(i)}
-              />
-            ))}
-          </div>
-        </>
+        <div className="hero-dots" role="tablist" aria-label="Hero offers">
+          {banners.map((b, i) => (
+            <button
+              key={b._id}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Show offer ${i + 1}: ${b.title}`}
+              className="hero-dot"
+              data-active={i === index}
+              onClick={() => goTo(i)}
+            />
+          ))}
+        </div>
       )}
     </section>
   )

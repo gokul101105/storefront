@@ -171,7 +171,7 @@ small {
 /* Home page only: alternate section backgrounds for rhythm, anchored on the
    unique #categories id so .section usage on other pages is unaffected. */
 #categories+.section {
-  background: var(--color-stage);
+  background: var(--color-background);
 }
 
 #categories+.section+.section {
@@ -326,10 +326,15 @@ small {
 
 /* All messages run as one continuous line, looping seamlessly — the classic
    duplicate-copy marquee trick: the track holds the text twice back to back
-   and slides left by exactly one copy's width, so the loop point is invisible. */
+   and slides left by exactly one copy's width, so the loop point is invisible.
+   Each copy is forced to span at least the full bar width (100cqw, a
+   container-query unit sized off .announce-marquee below) so the slide is
+   always a full right-to-left sweep of the bar, never a short in-place
+   shift when the message text itself is shorter than the bar. */
 .announce-marquee {
   flex: 1 1 auto;
   min-width: 0;
+  container-type: inline-size;
   overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
@@ -342,6 +347,8 @@ small {
 
 .announce-loop {
   flex: none;
+  min-width: 100cqw;
+  box-sizing: border-box;
   white-space: nowrap;
   padding-right: 3em;
 }
@@ -592,6 +599,12 @@ header {
   min-height: clamp(450px, 36.7vw, 630px);
   transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
   will-change: transform;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.hero-track:active {
+  cursor: grabbing;
 }
 
 .hero-slide {
@@ -634,32 +647,6 @@ header {
   .hero-track {
     transition: none;
   }
-}
-
-.hero-arrow {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  z-index: 1;
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--color-ink);
-  transition: background 0.15s;
-}
-
-.hero-arrow:hover {
-  background: var(--color-surface);
-}
-
-.hero-arrow-prev {
-  left: 16px;
-}
-
-.hero-arrow-next {
-  right: 16px;
 }
 
 .hero-dots {
@@ -747,6 +734,17 @@ header {
   gap: 20px;
 }
 
+/* New Arrivals always shows exactly 5 products (see ProductSection's
+   limit prop in Home.jsx), so its grid gets its own column count instead
+   of sharing the general 4-column .product-grid — restated at each
+   breakpoint below since a scoped selector outranks the bare .product-grid
+   rules there regardless of source order. "The Print Edit" collection
+   showcase shares the same 5 columns/alignment by design. */
+.new-arrivals .product-grid,
+.collection-showcase .product-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .category-head {
   margin-bottom: 28px;
 }
@@ -768,8 +766,14 @@ header {
 }
 
 .category-grid {
+  /* Card width is derived from this column count, so exactly this many
+     cards fit one row with no partial card peeking in at the edge —
+     override --category-cols/--category-gap per breakpoint below to
+     change how many fit. */
+  --category-cols: 5;
+  --category-gap: 18px;
   display: flex;
-  gap: 24px;
+  gap: var(--category-gap);
   align-items: flex-end;
   overflow-x: auto;
   cursor: grab;
@@ -787,16 +791,16 @@ header {
 
 .category {
   display: flex;
-  flex: none;
+  flex: 0 0 calc((100% - (var(--category-cols) - 1) * var(--category-gap)) / var(--category-cols));
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   color: var(--color-ink);
   text-align: center;
 }
 
 .category h3 {
-  font-size: 1.05rem;
+  font-size: 0.86rem;
   font-weight: 800;
   letter-spacing: 0.01em;
 }
@@ -804,7 +808,7 @@ header {
 .category img {
   width: auto;
   max-width: 100%;
-  height: clamp(190px, 16vw, 280px);
+  height: clamp(120px, 10vw, 180px);
   object-fit: contain;
   transition: transform 0.25s;
 }
@@ -818,14 +822,32 @@ header {
 }
 
 .product-photo {
-  background: var(--color-stage);
+  background: var(--color-background);
   position: relative;
-  aspect-ratio: 4/3;
+  aspect-ratio: 4/5;
   overflow: hidden;
 }
 
 .product-card:hover .product-photo {
   box-shadow: 0 6px 18px rgba(20, 20, 20, 0.1);
+}
+
+/* Stands in for the catalogue's placeholder illustration on Home, so a
+   product without a real photo yet reads as "needs a photo", not as a
+   blank/broken card. */
+.product-photo-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-stage);
+  border: 1px dashed var(--color-divider);
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .product-photo img,
@@ -945,57 +967,6 @@ header {
   margin: 10px 0 14px;
   color: var(--color-muted);
   max-width: 46ch;
-}
-
-.collection-showcase-arrows {
-  display: flex;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.collection-showcase-arrow {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 100%;
-  background: rgba(20, 20, 20, 0.06);
-  color: var(--color-ink);
-  transition: background 0.15s;
-}
-
-.collection-showcase-arrow:hover:not(:disabled) {
-  background: rgba(20, 20, 20, 0.12);
-}
-
-.collection-showcase-arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.collection-carousel-track {
-  display: flex;
-  gap: 20px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.collection-carousel-track::-webkit-scrollbar {
-  display: none;
-}
-
-.collection-carousel-track .product-card {
-  flex: 0 0 clamp(200px, 22vw, 260px);
-  scroll-snap-align: start;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .collection-carousel-track {
-    scroll-behavior: auto;
-  }
 }
 
 .custom-banner {
@@ -2235,8 +2206,14 @@ th {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .new-arrivals .product-grid,
+  .collection-showcase .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .category-grid {
-    gap: 16px;
+    --category-cols: 4;
+    --category-gap: 16px;
   }
 
   .footer-grid {
@@ -2428,22 +2405,24 @@ th {
     gap: 14px;
   }
 
-  .collection-showcase-arrows {
-    align-self: flex-end;
-  }
-
   .product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     row-gap: 22px;
   }
 
+  .new-arrivals .product-grid,
+  .collection-showcase .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .category-grid {
-    gap: 12px;
+    --category-cols: 2;
+    --category-gap: 12px;
   }
 
   .category h3 {
-    font-size: 0.92rem;
+    font-size: 0.8rem;
   }
 
   .product-card h3 {
