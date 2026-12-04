@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ImagePlus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ImagePlus } from 'lucide-react'
 import ImageWithFallback from '../shared/ImageWithFallback'
 import { formatPrice, percentOff } from '../../lib/format'
 import { isSoldOut, isNew } from '../../services/productService'
@@ -11,18 +12,40 @@ import { SWATCH_HEX } from '../../lib/swatches'
 export default function ProductCard({ product }) {
   const soldOut = isSoldOut(product)
   const off = percentOff(product.price, product.mrp)
+  const images = product.colors?.[0]?.images?.length ? product.colors[0].images : [product.imageUrl].filter(Boolean)
+  const [active, setActive] = useState(0)
+
+  function goTo(event, nextIndex) {
+    event.preventDefault()
+    event.stopPropagation()
+    setActive((nextIndex + images.length) % images.length)
+  }
 
   return (
     <article className="product-card">
       <Link to={`/products/${product.slug}`}>
         <div className="product-photo">
-          {!product.imageUrl ? (
+          {images.length === 0 ? (
             <span className="product-photo-placeholder">
               <ImagePlus size={26} aria-hidden="true" />
               Add photo
             </span>
           ) : (
-            <ImageWithFallback src={product.imageUrl} alt={product.name} width="480" height="600" />
+            <>
+              <ImageWithFallback src={images[active]} alt={product.name} width="480" height="600" />
+              {images.length > 1 && (
+                <>
+                  <button type="button" className="card-photo-arrow card-photo-arrow-prev" aria-label="Previous image"
+                    onClick={(event) => goTo(event, active - 1)}>
+                    <ChevronLeft size={20} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="card-photo-arrow card-photo-arrow-next" aria-label="Next image"
+                    onClick={(event) => goTo(event, active + 1)}>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </button>
+                </>
+              )}
+            </>
           )}
           {soldOut ? (
             <span className="tag sold-out">SOLD OUT</span>

@@ -832,6 +832,47 @@ header {
   box-shadow: 0 6px 18px rgba(20, 20, 20, 0.1);
 }
 
+/* Bare chevrons, no button background — kept visible over any photo via
+   drop-shadow instead of a filled square behind them. */
+.card-photo-arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  color: #fff;
+  opacity: 0;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+  transition: opacity 0.15s;
+}
+
+.product-card:hover .card-photo-arrow {
+  opacity: 1;
+}
+
+.card-photo-arrow:hover {
+  color: var(--color-stage);
+}
+
+.card-photo-arrow-prev {
+  left: 2px;
+}
+
+.card-photo-arrow-next {
+  right: 2px;
+}
+
+/* Touch devices have no hover state to reveal the arrows on, so keep them
+   visible there instead of hiding them behind an interaction that can't
+   happen. */
+@media (hover: none) {
+  .card-photo-arrow {
+    opacity: 1;
+  }
+}
+
 /* Stands in for the catalogue's placeholder illustration on Home, so a
    product without a real photo yet reads as "needs a photo", not as a
    blank/broken card. */
@@ -1540,6 +1581,36 @@ form>label {
 
 .main-photo {
   aspect-ratio: 4/3;
+}
+
+.gallery-main {
+  position: relative;
+}
+
+.gallery-arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--color-ink);
+  transition: background 0.15s;
+}
+
+.gallery-arrow:hover {
+  background: var(--color-surface);
+}
+
+.gallery-arrow-prev {
+  left: 12px;
+}
+
+.gallery-arrow-next {
+  right: 12px;
 }
 
 .thumbs {

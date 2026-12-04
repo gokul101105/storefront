@@ -8,9 +8,13 @@ function resolveUploadUrl(url) {
 // single-color-plus-swatches shape every storefront component already
 // expects — the first variant is the product's default color/stock,
 // `colors[]` provides the swatches (hex omitted; ProductCard already
-// falls back to SWATCH_HEX[name] when hex is absent).
+// falls back to SWATCH_HEX[name] when hex is absent). Each colour also
+// carries its own `images[]` (falling back to the shared gallery, then the
+// single `imageUrl`) so the product detail gallery can page through every
+// photo an admin uploaded for that colour, not just the first one.
 function toStorefrontProduct(raw) {
   const [primary] = raw.variants ?? []
+  const sharedImages = (raw.images ?? []).map((image) => resolveUploadUrl(image.url)).filter(Boolean)
   return {
     id: raw.id,
     slug: raw.slug,
@@ -22,10 +26,15 @@ function toStorefrontProduct(raw) {
     color: primary?.color,
     stock: primary?.stock ?? {},
     imageUrl: resolveUploadUrl(raw.imageUrl),
-    colors: (raw.variants ?? []).map((variant) => ({
-      name: variant.color,
-      imageUrl: resolveUploadUrl(variant.images?.[0]?.url ?? raw.imageUrl),
-    })),
+    colors: (raw.variants ?? []).map((variant) => {
+      const variantImages = (variant.images ?? []).map((image) => resolveUploadUrl(image.url)).filter(Boolean)
+      const images = variantImages.length
+        ? variantImages
+        : sharedImages.length
+          ? sharedImages
+          : [resolveUploadUrl(raw.imageUrl)].filter(Boolean)
+      return { name: variant.color, imageUrl: images[0], images }
+    }),
   }
 }
 

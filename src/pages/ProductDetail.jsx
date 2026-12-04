@@ -57,7 +57,8 @@ export default function ProductDetail() {
   // correct once `product` arrives, instead of being locked in by a
   // useState initializer that ran before the fetch resolved.
   const colorName = userColorName ?? colors[0]?.name ?? product.color
-  const activeImage = colors.find((c) => c.name === colorName)?.imageUrl ?? product.imageUrl
+  const activeColor = colors.find((c) => c.name === colorName)
+  const activeImages = activeColor?.images?.length ? activeColor.images : [product.imageUrl].filter(Boolean)
   const category = getCategories().find((c) => c.slug === product.category)
 
   return (
@@ -68,7 +69,9 @@ export default function ProductDetail() {
           / {product.name}
         </p>
         <div className="detail-grid">
-          <ImageGallery images={[activeImage]} alt={`${product.name} in ${colorName}`} />
+          {/* Keyed on colorName so switching colours resets which photo is
+              active instead of keeping a stale index into the new array. */}
+          <ImageGallery key={colorName} images={activeImages} alt={`${product.name} in ${colorName}`} />
           <ProductInfo product={product} colors={colors} colorName={colorName} onColorChange={setUserColorName} />
         </div>
       </div>
