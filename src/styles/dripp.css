@@ -7,9 +7,9 @@
 
   /* Neutrals */
   --color-muted: #666666;
-  --color-background: #ffffff;
-  --color-surface: #ffffff;
-  --color-stage: #ebe9e4;
+  --color-background: #f5efe2;
+  --color-surface: #faf6ec;
+  --color-stage: #ede3cf;
   --color-divider: #d8d6d0;
   --color-input-border: #8a847b;
   --color-footer-muted: #c9c4bc;
@@ -1587,7 +1587,7 @@ form>label {
 }
 
 .main-photo {
-  aspect-ratio: 4/3;
+  aspect-ratio: 4/5;
 }
 
 .gallery-main {
@@ -1636,7 +1636,7 @@ form>label {
 
 .thumbs img {
   width: 100%;
-  aspect-ratio: 4/3;
+  aspect-ratio: 4/5;
   object-fit: cover;
 }
 
@@ -2598,7 +2598,7 @@ th {
   }
 
   .main-photo {
-    aspect-ratio: 4/3;
+    aspect-ratio: 4/5;
   }
 
   .cart-item {
