@@ -992,11 +992,75 @@ header {
 
 .swatches i,
 .choices i {
-  width: 15px;
-  height: 15px;
+  width: 22px;
+  height: 22px;
   display: inline-block;
-  border: 1px solid rgba(20, 20, 20, 0.2);
+  border: 1px solid var(--color-ink);
   border-radius: 100%;
+}
+
+/* Product detail page's colour selector — image thumbnails per colour,
+   falling back to a circular swatch (reusing the .choices i look above)
+   only when a colour has no photo at all. */
+.color-name {
+  text-transform: none;
+}
+
+.color-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.color-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.color-thumb img {
+  width: 72px;
+  height: 88px;
+  object-fit: cover;
+  border: 1px solid var(--color-input-border);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.color-thumb i {
+  width: 44px;
+  height: 44px;
+  margin: 22px auto;
+  border-radius: 100%;
+  border: 1px solid var(--color-input-border);
+  transition: border-color 0.15s;
+}
+
+.color-thumb:hover img,
+.color-thumb:hover i {
+  border-color: var(--color-ink);
+}
+
+.color-thumb[aria-pressed="true"] img,
+.color-thumb[aria-pressed="true"] i {
+  border: 2px solid var(--color-ink);
+}
+
+.color-thumb-name {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.color-thumb[aria-pressed="true"] .color-thumb-name {
+  color: var(--color-ink);
+  font-weight: 700;
 }
 
 .collection-showcase {
@@ -1586,6 +1650,12 @@ form>label {
   align-items: start;
 }
 
+/* Shrinks the photo a little relative to the info column — .detail-grid
+   only, .custom-grid keeps the even 1fr/1fr split above. */
+.detail-grid {
+  grid-template-columns: 0.9fr 1.1fr;
+}
+
 .main-photo {
   aspect-ratio: 4/5;
 }
@@ -1640,8 +1710,12 @@ form>label {
   object-fit: cover;
 }
 
-.detail-copy h1 {
+.detail-copy .product-name {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
   font-size: clamp(3rem, 5vw, 5rem);
+  line-height: 0.98;
   margin: 12px 0 16px;
 }
 
@@ -1718,7 +1792,7 @@ form>label {
 }
 
 .buy-actions .button {
-  flex: 1;
+  flex: 0 0 50%;
 }
 
 .detail-copy details {
@@ -2622,7 +2696,7 @@ th {
     gap: 8px;
   }
 
-  .detail-copy h1 {
+  .detail-copy .product-name {
     font-size: 3rem;
   }
 

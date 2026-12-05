@@ -33,7 +33,7 @@ function toStorefrontProduct(raw) {
         : sharedImages.length
           ? sharedImages
           : [resolveUploadUrl(raw.imageUrl)].filter(Boolean)
-      return { name: variant.color, imageUrl: images[0], images }
+      return { name: variant.color, hex: variant.hex, imageUrl: images[0], images }
     }),
   }
 }

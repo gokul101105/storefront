@@ -30,7 +30,7 @@ export default function ProductInfo({ product, colors = [], colorName, onColorCh
 
   return (
     <div className="detail-copy">
-      <h1>{product.name}</h1>
+      <div className="product-name">{product.name}</div>
       <p className="detail-meta">
         {colorName ?? product.color} · {product.category.replace(/-/g, ' ')}
       </p>
