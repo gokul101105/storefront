@@ -163,7 +163,14 @@ export default function CategoryGrid({ categories }) {
                 tabIndex={duplicate ? -1 : undefined}
               >
                 <h3>{category.name}</h3>
-                <ImageWithFallback src={category.imageUrl} alt="" width="480" height="560" />
+                <ImageWithFallback
+                  src={category.imageUrl}
+                  alt=""
+                  width="480"
+                  height="560"
+                  draggable={false}
+                  onContextMenu={(event) => event.preventDefault()}
+                />
               </Link>
             )
           })}

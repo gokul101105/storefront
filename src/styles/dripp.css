@@ -247,6 +247,18 @@ small {
   border-color: var(--color-accent-pressed);
 }
 
+.button.dark {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #fff;
+}
+
+.button.dark:hover,
+.button.dark:active {
+  background: #000;
+  border-color: #000;
+}
+
 .button.secondary {
   background: var(--color-surface);
   border-color: var(--color-input-border);
@@ -631,7 +643,6 @@ header {
 .hero-slide picture img {
   object-fit: cover;
   object-position: center 46%;
-  filter: grayscale(1);
 }
 
 .hero-slide:after {
@@ -676,6 +687,21 @@ header {
   padding: 44px 0 48px;
 }
 
+/* Button placement is chosen per-banner in admin (left/right × bottom/middle).
+   Vertical: .hero-slide is the grid cell the whole .hero-inner column sits
+   in (align-items:center by default — "middle"); "bottom" overrides that to
+   align-items:end. Horizontal: .hero-buttons is a flex row that defaults to
+   flex-start ("left"); "right" overrides it to flex-end. */
+.hero-slide[data-position="left-bottom"],
+.hero-slide[data-position="right-bottom"] {
+  align-items: end;
+}
+
+.hero-slide[data-position="right-bottom"] .hero-buttons,
+.hero-slide[data-position="right-middle"] .hero-buttons {
+  justify-content: flex-end;
+}
+
 .eyebrow {
   display: flex;
   align-items: center;
@@ -695,27 +721,6 @@ header {
 
 .eyebrow.dark {
   color: var(--color-muted);
-}
-
-.hero h1 {
-  font-size: clamp(6.2rem, 8.1vw, 9.6rem);
-  line-height: 0.83;
-  letter-spacing: -0.027em;
-  font-style: italic;
-  font-weight: 900;
-  margin: 19px 0 21px;
-}
-
-.hero h1 em {
-  font-style: inherit;
-}
-
-.hero p {
-  color: #f4f4f4;
-  /* on-photo text, kept white-ish for contrast over the hero image */
-  font-size: 0.97rem;
-  line-height: 1.57;
-  margin: 0 0 23px;
 }
 
 .hero-buttons,
@@ -811,6 +816,8 @@ header {
   height: clamp(120px, 10vw, 180px);
   object-fit: contain;
   transition: transform 0.25s;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .category:hover img {
@@ -2326,10 +2333,6 @@ th {
   .custom-grid {
     gap: 4%;
   }
-
-  .hero h1 {
-    font-size: 6.45rem;
-  }
 }
 
 @media (max-width: 650px) {
@@ -2428,20 +2431,6 @@ th {
 
   .hero picture img {
     object-position: 58% center;
-  }
-
-  .hero h1 {
-    font-size: clamp(5.3rem, 17vw, 7.5rem);
-    margin: 15px 0;
-  }
-
-  .hero p {
-    font-size: 0.91rem;
-    margin-bottom: 17px;
-  }
-
-  .hero .eyebrow {
-    font-size: 0.63rem;
   }
 
   .hero-buttons {

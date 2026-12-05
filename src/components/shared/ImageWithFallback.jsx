@@ -10,6 +10,8 @@ export default function ImageWithFallback({
   loading = 'lazy',
   width,
   height,
+  draggable,
+  onContextMenu,
 }) {
   const [failed, setFailed] = useState(false)
 
@@ -29,6 +31,8 @@ export default function ImageWithFallback({
       height={height}
       loading={loading}
       decoding="async"
+      draggable={draggable}
+      onContextMenu={onContextMenu}
       onError={() => setFailed(true)}
       style={objectPosition ? { objectPosition } : undefined}
       className={className}

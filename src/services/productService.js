@@ -40,7 +40,12 @@ function toStorefrontProduct(raw) {
 
 // Shared across getProducts/getProductsByIds/getRelatedProducts so multiple
 // consumers on the same page trigger one network request, not one each —
-// mirrors contentService.js's getMenuLinks in-flight-dedup pattern.
+// mirrors contentService.js's getMenuLinks in-flight-dedup pattern. The
+// cache is cleared once the request settles (success or failure), so it
+// only dedupes calls that are genuinely concurrent — a later call (a new
+// page visit, a re-render after navigating back) always re-fetches, so a
+// product removed from a category/deleted in admin disappears on the next
+// visit instead of lingering for the rest of the browser session.
 let allRequest = null
 function fetchAllProducts() {
   allRequest ??= fetch(`${API_URL}/api/products?active=true`)
@@ -49,9 +54,8 @@ function fetchAllProducts() {
       return response.json()
     })
     .then((rows) => rows.map(toStorefrontProduct))
-    .catch((error) => {
+    .finally(() => {
       allRequest = null
-      throw error
     })
   return allRequest
 }

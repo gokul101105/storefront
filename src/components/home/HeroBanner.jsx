@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Eyebrow from '../shared/Eyebrow'
 
 const AUTOPLAY_MS = 6000
 const RESUME_DELAY_MS = 4000
 const COMMIT_THRESHOLD = 0.25 // fraction of slide width needed to commit to the next/prev slide
+
+// Chosen per-banner in admin — presets only (no free colour picker), to stay
+// within the brand's monochrome palette where colour comes only from photos.
+const BUTTON_COLOR_CLASSES = {
+  white: 'button white',
+  dark: 'button dark',
+  outline: 'button outline-light',
+}
 
 export default function HeroBanner({ banners }) {
   const [index, setIndex] = useState(0)
@@ -97,18 +104,14 @@ export default function HeroBanner({ banners }) {
       >
         {banners.map((banner, slide) => {
           const link = typeof banner.link === 'string' && banner.link.trim().startsWith('/') ? banner.link.trim() : '/'
-          // The display title breaks before its last word, as in the design.
-          const words = banner.title.split(' ')
-          const lastWord = words.length > 1 ? words[words.length - 1] : ''
-          const firstLine = words.length > 1 ? words.slice(0, -1).join(' ') : banner.title
+          const buttonClassName = BUTTON_COLOR_CLASSES[banner.buttonColor] ?? BUTTON_COLOR_CLASSES.white
 
           return (
-            <div className="hero-slide" key={banner._id}>
+            <div className="hero-slide" data-position={banner.buttonPosition || 'left-middle'} key={banner._id}>
               <picture>
-                {banner.imageUrlMobile && <source media="(max-width:650px)" srcSet={banner.imageUrlMobile} />}
                 <img
                   src={banner.imageUrl}
-                  alt={banner.title}
+                  alt=""
                   fetchPriority={slide === index ? 'high' : 'auto'}
                   decoding="async"
                   width="1600"
@@ -118,19 +121,9 @@ export default function HeroBanner({ banners }) {
               </picture>
               <div className="hero-inner">
                 <div className="hero-copy">
-                  <Eyebrow text={banner.eyebrow} />
-                  <h1>
-                    {firstLine}
-                    <br />
-                    <em>{lastWord}</em>
-                  </h1>
-                  <p>{banner.text}</p>
                   <div className="hero-buttons">
-                    <Link className="button white" to={link}>
-                      Shop Now
-                    </Link>
-                    <Link className="button outline-light" to="/collections">
-                      Explore Collection
+                    <Link className={buttonClassName} to={link}>
+                      {banner.buttonLabel}
                     </Link>
                   </div>
                 </div>
@@ -148,7 +141,7 @@ export default function HeroBanner({ banners }) {
               type="button"
               role="tab"
               aria-selected={i === index}
-              aria-label={`Show offer ${i + 1}: ${b.title}`}
+              aria-label={`Show offer ${i + 1}: ${b.buttonLabel}`}
               className="hero-dot"
               data-active={i === index}
               onClick={() => goTo(i)}
