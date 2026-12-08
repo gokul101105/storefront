@@ -7,10 +7,15 @@ import CustomDesignBanner from '../components/home/CustomDesignBanner'
 import FeatureStrip from '../components/home/FeatureStrip'
 import { getBannerByPlacement, getHeroBanners } from '../services/bannerService'
 import { getHomeCategories } from '../services/categoryService'
+import { getHomeSections } from '../services/contentService'
+import { getCollections } from '../services/collectionService'
+import { parseSectionLink } from '../lib/sectionLink'
 
 export default function Home() {
   const [heroBanners, setHeroBanners] = useState([])
   const [categories, setCategories] = useState([])
+  const [sections, setSections] = useState([])
+  const [collections, setCollections] = useState([])
   const custom = getBannerByPlacement('custom')
 
   useEffect(() => {
@@ -29,13 +34,42 @@ export default function Home() {
     return () => { current = false }
   }, [])
 
+  useEffect(() => {
+    let current = true
+    getHomeSections()
+      .then((rows) => { if (current) setSections(rows) })
+      .catch(() => { if (current) setSections([]) })
+    return () => { current = false }
+  }, [])
+
+  useEffect(() => {
+    let current = true
+    getCollections()
+      .then((rows) => { if (current) setCollections(rows) })
+      .catch(() => { if (current) setCollections([]) })
+    return () => { current = false }
+  }, [])
+
   return (
     <div className="page-home">
       <HeroBanner banners={heroBanners} />
       <CategoryGrid categories={categories} />
-      <ProductSection title="New Arrivals" tag="new" limit={5} className="new-arrivals" />
-      <ProductSection title="Bestsellers" tag="bestseller" limit={8} />
-      <CollectionShowcase />
+      {sections.map((item) => {
+        const { linkTo, tag, productIds } = parseSectionLink(item.link)
+        if (productIds.length > 0 || tag) {
+          return <ProductSection key={item._id} title={item.label} tag={tag} productIds={productIds} linkTo={linkTo} />
+        }
+        return null
+      })}
+      {/* The admin's Section tab "Collections" item (bare /collections link,
+          no tag/products override) gates whether collection showcases appear
+          at all; when active, every active collection gets its own full
+          showcase (title + description + its own products), same format as
+          the original hardcoded "The Print Edit" block used to be. */}
+      {sections.some((item) => {
+        const { linkTo, tag, productIds } = parseSectionLink(item.link)
+        return linkTo === '/collections' && !tag && productIds.length === 0
+      }) && collections.map((c) => <CollectionShowcase key={c.slug} slug={c.slug} />)}
       <CustomDesignBanner banner={custom} />
       <FeatureStrip />
     </div>

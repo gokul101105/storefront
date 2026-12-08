@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useLocation, Link } from 'react-router-dom'
-import { createOrder, getOrderById } from '../services/orderService'
-import { useCartStore } from '../store/cartStore'
+import { getOrderById } from '../services/orderService'
+import { useAuthStore } from '../store/authStore'
 import StatusBadge from '../components/account/StatusBadge'
 import EmptyState from '../components/shared/EmptyState'
 import { formatPrice } from '../lib/format'
@@ -9,8 +9,28 @@ import { formatPrice } from '../lib/format'
 export default function OrderResult() {
   const { id } = useParams()
   const location = useLocation()
-  const clearCart = useCartStore((s) => s.clearCart)
-  const [order, setOrder] = useState(location.state?.order ?? getOrderById(id))
+  const phone = useAuthStore((s) => s.phone)
+  const needsFetch = !location.state?.order && id !== 'preview'
+  // undefined = not resolved yet, null = resolved and doesn't exist.
+  const [order, setOrder] = useState(location.state?.order ?? (needsFetch ? undefined : null))
+
+  useEffect(() => {
+    if (!needsFetch) return
+    let current = true
+    getOrderById(id, phone)
+      .then((result) => {
+        if (current) setOrder(result)
+      })
+      .catch(() => {
+        if (current) setOrder(null)
+      })
+    return () => {
+      current = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, phone])
+
+  if (order === undefined) return null
 
   if (!order) {
     return (
@@ -30,17 +50,6 @@ export default function OrderResult() {
 
   const success = order.status === 'PLACED'
 
-  function simulateSuccess() {
-    const placed = { ...order, status: 'PLACED' }
-    createOrder(placed)
-    clearCart()
-    setOrder(placed)
-  }
-
-  function simulateFailure() {
-    setOrder({ ...order, status: 'FAILED' })
-  }
-
   return (
     <div className="wrap inner">
       <div className="result-page">
@@ -56,19 +65,14 @@ export default function OrderResult() {
         </p>
         <div className="buy-actions">
           {success ? (
-            <>
-              <Link className="button" to={`/account/orders/${order.orderId}`}>
-                Track this order
-              </Link>
-              <button className="button secondary" type="button" onClick={simulateFailure}>
-                Simulate failure
-              </button>
-            </>
+            <Link className="button" to={`/account/orders/${order.orderId}`}>
+              Track this order
+            </Link>
           ) : (
             <>
-              <button className="button" type="button" onClick={simulateSuccess}>
-                Simulate success
-              </button>
+              <Link className="button" to="/checkout">
+                Retry payment
+              </Link>
               <Link className="button secondary" to="/cart">
                 Back to bag
               </Link>

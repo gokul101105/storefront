@@ -1,15 +1,24 @@
+import { Check, Package, PackageCheck, PartyPopper, Truck } from 'lucide-react'
+import { formatDate } from '../../lib/format'
+
 const STEPS = [
-  ['PLACED', 'Order placed', 'We have your order.'],
-  ['SHIPPED', 'Shipped', 'On its way to your address.'],
-  ['DELIVERED', 'Delivered', 'Handed over at your address.'],
+  ['PLACED', 'Order placed', 'We have your order.', Package],
+  ['PACKED', 'Packed', 'Your order has been packed and is ready to ship.', PackageCheck],
+  ['SHIPPED', 'Shipped', 'On its way to your address.', Truck],
+  ['DELIVERED', 'Delivered', 'Handed over at your address.', PartyPopper],
 ]
 
-export default function OrderTimeline({ status }) {
+export default function OrderTimeline({ order }) {
+  const { status, timeline = [] } = order
+  const timestampFor = (step) => timeline.find((entry) => entry.status === step)?.at
+
   if (status === 'CANCELLED' || status === 'FAILED') {
     return (
-      <ol className="status-timeline">
+      <ol className="status-timeline status-timeline-horizontal">
         <li className="done">
+          <Check size={16} aria-hidden="true" />
           <strong>Order placed</strong>
+          <span>{formatDate(timestampFor('PLACED') ?? order.placedAt)}</span>
         </li>
         <li className="ended">
           <strong>{status === 'CANCELLED' ? 'Cancelled' : 'Payment failed'}</strong>
@@ -26,13 +35,19 @@ export default function OrderTimeline({ status }) {
   const activeIndex = status === 'RETURN_REQUESTED' ? STEPS.length - 1 : STEPS.findIndex(([s]) => s === status)
 
   return (
-    <ol className="status-timeline">
-      {STEPS.map(([step, label, text], index) => {
-        const state = index < activeIndex ? 'done' : index === activeIndex ? 'current' : 'upcoming'
+    <ol className="status-timeline status-timeline-horizontal">
+      {STEPS.map(([step, label, text, Icon], index) => {
+        // The last step, once reached, is a terminal state (nothing comes
+        // after "Delivered") — show it as done/complete rather than
+        // "current", which reads as still in progress.
+        const reached = index <= activeIndex
+        const state = index < activeIndex || (reached && index === STEPS.length - 1) ? 'done' : reached ? 'current' : 'upcoming'
+        const at = timestampFor(step)
         return (
           <li key={step} className={state}>
+            {state === 'done' ? <Check size={16} aria-hidden="true" /> : <Icon size={16} aria-hidden="true" />}
             <strong>{label}</strong>
-            <span>{text}</span>
+            {state === 'upcoming' ? <span>{text}</span> : <span>{at ? formatDate(at) : text}</span>}
           </li>
         )
       })}

@@ -1,17 +1,28 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Ruler } from 'lucide-react'
 import ImageGallery from '../components/product/ImageGallery'
 import ProductInfo from '../components/product/ProductInfo'
+import SizeChartModal from '../components/product/SizeChartModal'
+import ProductDetailsAccordions from '../components/product/ProductDetailsAccordions'
+import FeatureStrip, { FEATURES } from '../components/home/FeatureStrip'
+import ProductReviews from '../components/product/ProductReviews'
 import RelatedProducts from '../components/product/RelatedProducts'
+import RecentlyViewed from '../components/product/RecentlyViewed'
+import ProductFaqs from '../components/product/ProductFaqs'
 import EmptyState from '../components/shared/EmptyState'
 import { getProductBySlug } from '../services/productService'
 import { getCategories } from '../services/categoryService'
+import { describeFit } from '../lib/productCopy'
+import { useRecentlyViewedStore } from '../store/recentlyViewedStore'
 
 export default function ProductDetail() {
   const { slug } = useParams()
   // undefined = not fetched yet, null = fetched and doesn't exist.
   const [product, setProduct] = useState(undefined)
   const [userColorName, setUserColorName] = useState(null)
+  const [chartOpen, setChartOpen] = useState(false)
+  const addRecentlyViewed = useRecentlyViewedStore((s) => s.addRecentlyViewed)
 
   useEffect(() => {
     let current = true
@@ -21,9 +32,11 @@ export default function ProductDetail() {
     // eslint-disable-next-line react/set-state-in-effect
     setProduct(undefined)
     setUserColorName(null)
+    setChartOpen(false)
     getProductBySlug(slug)
       .then((result) => {
         if (current) setProduct(result)
+        if (current && result) addRecentlyViewed(result.id)
       })
       .catch(() => {
         if (current) setProduct(null)
@@ -31,7 +44,7 @@ export default function ProductDetail() {
     return () => {
       current = false
     }
-  }, [slug])
+  }, [slug, addRecentlyViewed])
 
   if (product === undefined) return null
 
@@ -61,9 +74,13 @@ export default function ProductDetail() {
   const activeImages = activeColor?.images?.length ? activeColor.images : [product.imageUrl].filter(Boolean)
   const category = getCategories().find((c) => c.slug === product.category)
 
+  // One real, category-derived highlight plus the same already-approved
+  // store-level highlights — not invented per-product specs.
+  const highlightItems = [[Ruler, 'Fit', describeFit(product.category)], ...FEATURES.slice(0, 3)]
+
   return (
     <Fragment key={slug}>
-      <div className="wrap inner">
+      <div className="wrap inner product-detail-top">
         <p className="crumb">
           <Link to="/">Home</Link> / <Link to={`/shop?category=${product.category}`}>{category?.name ?? 'Shop'}</Link>{' '}
           / {product.name}
@@ -72,10 +89,24 @@ export default function ProductDetail() {
           {/* Keyed on colorName so switching colours resets which photo is
               active instead of keeping a stale index into the new array. */}
           <ImageGallery key={colorName} images={activeImages} alt={`${product.name} in ${colorName}`} />
-          <ProductInfo product={product} colors={colors} colorName={colorName} onColorChange={setUserColorName} />
+          <ProductInfo
+            product={product}
+            colors={colors}
+            colorName={colorName}
+            onColorChange={setUserColorName}
+            onOpenSizeChart={() => setChartOpen(true)}
+          />
         </div>
       </div>
+      <ProductDetailsAccordions product={product} onOpenSizeChart={() => setChartOpen(true)} />
+      <section className="wrap section">
+        <FeatureStrip items={highlightItems} />
+      </section>
+      <ProductReviews product={product} />
       <RelatedProducts product={product} />
+      <RecentlyViewed product={product} />
+      <ProductFaqs product={product} />
+      <SizeChartModal open={chartOpen} onClose={() => setChartOpen(false)} />
     </Fragment>
   )
 }

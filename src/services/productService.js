@@ -19,6 +19,7 @@ function toStorefrontProduct(raw) {
     id: raw.id,
     slug: raw.slug,
     name: raw.name,
+    description: raw.description ?? '',
     category: raw.category,
     price: raw.price,
     mrp: raw.mrp,

@@ -1,16 +1,28 @@
 import { useEffect, useState } from 'react'
 import SectionHeader from '../shared/SectionHeader'
 import ProductGrid from '../listing/ProductGrid'
-import { getProducts } from '../../services/productService'
+import { getProducts, getProductsByIds } from '../../services/productService'
 
-export default function ProductSection({ title, tag, limit = 8, linkText = 'Shop all', linkTo = '/shop', className = '' }) {
+export default function ProductSection({
+  title,
+  tag,
+  productIds,
+  limit = 8,
+  linkText = 'Shop all',
+  linkTo = '/shop',
+  className = '',
+}) {
   const [products, setProducts] = useState(null)
+  const hasProductIds = Boolean(productIds?.length)
 
   useEffect(() => {
     let current = true
-    getProducts()
+    const load = hasProductIds
+      ? getProductsByIds(productIds)
+      : getProducts().then((rows) => rows.filter((p) => (tag ? p.tags.includes(tag) : true)).slice(0, limit))
+    load
       .then((rows) => {
-        if (current) setProducts(rows.filter((p) => (tag ? p.tags.includes(tag) : true)).slice(0, limit))
+        if (current) setProducts(rows)
       })
       .catch(() => {
         if (current) setProducts([])
@@ -18,7 +30,8 @@ export default function ProductSection({ title, tag, limit = 8, linkText = 'Shop
     return () => {
       current = false
     }
-  }, [tag, limit])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tag, limit, hasProductIds, productIds?.join(',')])
 
   // Render nothing while the fetch is in flight (matching the hero
   // banner/category sections above it on Home) rather than flashing
@@ -27,7 +40,7 @@ export default function ProductSection({ title, tag, limit = 8, linkText = 'Shop
 
   return (
     <section className={`wrap section ${className}`.trim()}>
-      <SectionHeader title={title} linkText={linkText} linkTo={tag ? `${linkTo}?tag=${tag}` : linkTo} />
+      <SectionHeader title={title} linkText={linkText} linkTo={linkTo} />
       <ProductGrid products={products} />
     </section>
   )

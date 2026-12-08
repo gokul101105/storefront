@@ -1,33 +1,32 @@
-import seedUser from '../data/user.json'
-import { readStorage, writeStorage } from '../lib/storage'
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000'
 
-const KEY = 'dripp_user'
-
-export function getUser() {
-  return readStorage(KEY, seedUser)
+async function parseOrThrow(response) {
+  if (response.ok) return response.json()
+  const body = await response.json().catch(() => null)
+  throw new Error(body?.message || 'Something went wrong. Please try again.')
 }
 
-export function saveUser(user) {
-  writeStorage(KEY, user)
-  return user
+export function getUser(phone) {
+  return fetch(`${API_URL}/api/customers/${encodeURIComponent(phone)}`).then(parseOrThrow)
 }
 
-export function getAddresses() {
-  return getUser().addresses
+export function saveProfile(phone, profile) {
+  return fetch(`${API_URL}/api/customers/${encodeURIComponent(phone)}/profile`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(profile),
+  }).then(parseOrThrow)
 }
 
-export function saveAddress(address) {
-  const user = getUser()
-  const addresses = address.isDefault
-    ? user.addresses.map((a) => ({ ...a, isDefault: false }))
-    : [...user.addresses]
+export async function getAddresses(phone) {
+  const user = await getUser(phone)
+  return user.addresses
+}
 
-  const existingIndex = addresses.findIndex((a) => a.id === address.id)
-  if (existingIndex >= 0) {
-    addresses[existingIndex] = address
-  } else {
-    addresses.push(address)
-  }
-
-  return saveUser({ ...user, addresses })
+export function saveAddress(phone, address) {
+  return fetch(`${API_URL}/api/customers/${encodeURIComponent(phone)}/addresses`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(address),
+  }).then(parseOrThrow)
 }

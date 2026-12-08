@@ -11,9 +11,11 @@ import Checkout from './pages/Checkout'
 import OrderResult from './pages/OrderResult'
 import Login from './pages/Login'
 import Account from './pages/Account'
+import Wishlist from './pages/Wishlist'
 import AccountOrders from './pages/AccountOrders'
 import AccountOrderDetail from './pages/AccountOrderDetail'
 import StaticPage from './pages/StaticPage'
+import Faq from './pages/Faq'
 import Contact from './pages/Contact'
 import CustomDesign from './pages/CustomDesign'
 import ProtectedRoute from './components/account/ProtectedRoute'
@@ -56,7 +58,16 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/wishlist"
+          element={
+            <ProtectedRoute>
+              <Wishlist />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/pages/:slug" element={<StaticPage />} />
+        <Route path="/faq" element={<Faq />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/custom" element={<CustomDesign />} />
       </Route>

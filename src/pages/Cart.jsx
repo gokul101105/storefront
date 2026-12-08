@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, RotateCcw, ShieldCheck, ShoppingBag, Truck } from 'lucide-react'
 import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { getCartTotals } from '../lib/cartTotals'
+import { FREE_SHIPPING_THRESHOLD } from '../lib/pricing'
+import { formatPrice } from '../lib/format'
 import { getProducts } from '../services/productService'
 import CartItem from '../components/cart/CartItem'
 import CouponBox from '../components/cart/CouponBox'
 import PriceSummary from '../components/cart/PriceSummary'
+import EmptyState from '../components/shared/EmptyState'
 
 export default function Cart() {
   const items = useCartStore((s) => s.items)
@@ -37,22 +41,29 @@ export default function Cart() {
   if (lines.length === 0) {
     return (
       <div className="wrap inner">
-        <div className="empty">
-          <h2>Your bag is empty</h2>
-          <p>Browse the catalogue and add something you like.</p>
-          <div className="bag-actions">
+        <EmptyState
+          icon={<ShoppingBag size={24} aria-hidden="true" />}
+          title="Your bag is empty"
+          text="Browse the catalogue and add something you like."
+          action={
             <Link className="button" to="/shop">
               Continue shopping
             </Link>
-          </div>
-        </div>
+          }
+        />
       </div>
     )
   }
 
+  const itemCount = lines.reduce((sum, { item }) => sum + item.qty, 0)
+
   return (
     <div className="wrap inner">
-      <h1>Shopping bag</h1>
+      <div className="cart-heading">
+        <h1>
+          Shopping bag <span className="cart-heading-count">({itemCount} item{itemCount === 1 ? '' : 's'})</span>
+        </h1>
+      </div>
       <div className="cart-layout">
         <div>
           {lines.map(({ item, product }) => (
@@ -65,8 +76,8 @@ export default function Cart() {
             />
           ))}
           <div className="bag-actions">
-            <Link className="text-link" to="/shop">
-              Continue shopping
+            <Link className="text-link cart-continue" to="/shop">
+              <ArrowLeft size={14} aria-hidden="true" /> Continue shopping
             </Link>
           </div>
           {!isLoggedIn && (
@@ -74,13 +85,24 @@ export default function Cart() {
           )}
         </div>
 
-        <aside className="summary">
+        <aside className="summary cart-summary-sticky">
           <h2>Price summary</h2>
           <CouponBox />
           <PriceSummary subtotal={subtotal} discount={discount} shipping={shipping} total={total} />
-          <Link className="button" to="/checkout" style={{ width: '100%', marginTop: '10px' }}>
-            Proceed to checkout
+          <Link className="button dark cart-checkout" to="/checkout">
+            Proceed to checkout <ArrowRight size={16} aria-hidden="true" />
           </Link>
+          <ul className="trust-row">
+            <li>
+              <Truck size={17} aria-hidden="true" /> Free delivery over {formatPrice(FREE_SHIPPING_THRESHOLD)}
+            </li>
+            <li>
+              <ShieldCheck size={17} aria-hidden="true" /> Secure checkout
+            </li>
+            <li>
+              <RotateCcw size={17} aria-hidden="true" /> 7-day returns
+            </li>
+          </ul>
         </aside>
       </div>
     </div>

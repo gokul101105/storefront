@@ -4,7 +4,7 @@ import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { getCartTotals } from '../lib/cartTotals'
 import { getProducts } from '../services/productService'
-import { getAddresses, saveAddress } from '../services/userService'
+import { getUser, saveAddress } from '../services/userService'
 import { createOrder } from '../services/orderService'
 import AddressCard from '../components/checkout/AddressCard'
 import AddressForm from '../components/checkout/AddressForm'
@@ -16,12 +16,16 @@ export default function Checkout() {
   const couponCode = useCartStore((s) => s.couponCode)
   const clearCart = useCartStore((s) => s.clearCart)
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
+  const phone = useAuthStore((s) => s.phone)
   const navigate = useNavigate()
 
-  const [addresses, setAddresses] = useState(getAddresses())
-  const [selectedId, setSelectedId] = useState(addresses.find((a) => a.isDefault)?.id ?? addresses[0]?.id)
+  // null = not loaded yet.
+  const [user, setUser] = useState(null)
+  const [selectedId, setSelectedId] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [products, setProducts] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     let current = true
@@ -37,14 +41,32 @@ export default function Checkout() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!phone) return
+    let current = true
+    getUser(phone)
+      .then((result) => {
+        if (!current) return
+        setUser(result)
+        setSelectedId(result.addresses.find((a) => a.isDefault)?.id ?? result.addresses[0]?.id)
+      })
+      .catch(() => {
+        if (current) setUser({ phone, name: '', email: '', addresses: [] })
+      })
+    return () => {
+      current = false
+    }
+  }, [phone])
+
   // Guests may use the bag; sign-in is required only here.
   useEffect(() => {
     if (!isLoggedIn) navigate('/login', { state: { from: '/checkout' }, replace: true })
   }, [isLoggedIn, navigate])
 
-  if (!isLoggedIn || products === null) return null
+  if (!isLoggedIn || products === null || user === null) return null
 
   const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode, products)
+  const addresses = user.addresses
 
   if (lines.length === 0) {
     return (
@@ -63,16 +85,19 @@ export default function Checkout() {
   }
 
   function handleSaveAddress(address) {
-    const user = saveAddress(address)
-    setAddresses(user.addresses)
-    setSelectedId(address.id)
-    setShowForm(false)
+    saveAddress(phone, address).then((updatedUser) => {
+      setUser(updatedUser)
+      setSelectedId(address.id)
+      setShowForm(false)
+    })
   }
 
-  function placeOrder(success) {
-    const order = {
-      orderId: `ORD${Date.now()}`,
-      status: success ? 'PLACED' : 'FAILED',
+  const selectedAddress = addresses.find((a) => a.id === selectedId)
+
+  function previewOrder(status) {
+    return {
+      orderId: `PREVIEW${Date.now()}`,
+      status,
       placedAt: new Date().toISOString(),
       items: lines.map(({ item, product }) => ({
         productId: product.id,
@@ -85,13 +110,37 @@ export default function Checkout() {
       shipping,
       total,
     }
+  }
 
-    // A failed payment keeps the bag exactly as it is.
-    if (success) {
-      createOrder(order)
-      clearCart()
+  // A failed/simulated-failed payment never calls the API — nothing is
+  // persisted and the bag is kept exactly as it is so the shopper can retry.
+  function simulateFailure() {
+    navigate(`/order/preview/result`, { state: { order: previewOrder('FAILED') } })
+  }
+
+  function placeOrder() {
+    if (!selectedAddress) {
+      setError('Please add a delivery address before paying.')
+      return
     }
-    navigate(`/order/${order.orderId}/result`, { state: { order } })
+    setError(null)
+    setSubmitting(true)
+    createOrder({
+      customer: selectedAddress.name || user.name,
+      phone,
+      address: selectedAddress.line1,
+      city: selectedAddress.city,
+      discount,
+      items: lines.map(({ item, product }) => ({ productId: product.id, size: item.size, qty: item.qty })),
+    })
+      .then((order) => {
+        clearCart()
+        navigate(`/order/${order.orderId}/result`, { state: { order } })
+      })
+      .catch((err) => {
+        setSubmitting(false)
+        setError(err.message)
+      })
   }
 
   return (
@@ -117,7 +166,8 @@ export default function Checkout() {
             )}
           </section>
 
-          <DemoPayment onSuccess={() => placeOrder(true)} onFailure={() => placeOrder(false)} />
+          {error && <p className="field-error">{error}</p>}
+          <DemoPayment onSuccess={placeOrder} onFailure={simulateFailure} disabled={submitting} />
         </div>
 
         <CheckoutSummary

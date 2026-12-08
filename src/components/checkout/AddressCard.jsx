@@ -8,7 +8,9 @@ export default function AddressCard({ address, selected, onSelect, name = 'addre
         onChange={() => onSelect(address.id)}
       />
       <span>
-        <strong>{address.line1}</strong>
+        <strong>{address.name}</strong>
+        <br />
+        {address.line1}
         <br />
         {address.city}, {address.state} − {address.pincode}
         {address.isDefault && <small> · Default</small>}

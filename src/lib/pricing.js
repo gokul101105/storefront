@@ -1,4 +1,4 @@
-const FREE_SHIPPING_THRESHOLD = 999
+export const FREE_SHIPPING_THRESHOLD = 999
 const STANDARD_SHIPPING = 79
 
 export function calculateDiscount(subtotal, coupon) {

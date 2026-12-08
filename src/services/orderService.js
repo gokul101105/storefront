@@ -1,43 +1,32 @@
-import seedOrders from '../data/orders.json'
-import { readStorage, writeStorage } from '../lib/storage'
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000'
 
-const KEY = 'dripp_orders'
-
-function getLocalOrders() {
-  return readStorage(KEY, [])
+async function parseOrThrow(response) {
+  if (response.ok) return response.json()
+  const body = await response.json().catch(() => null)
+  throw new Error(body?.message || 'Something went wrong. Please try again.')
 }
 
-export function getOrders() {
-  const local = getLocalOrders()
-  const localIds = new Set(local.map((o) => o.orderId))
-  const merged = [...local, ...seedOrders.filter((o) => !localIds.has(o.orderId))]
-  return merged.sort((a, b) => new Date(b.placedAt) - new Date(a.placedAt))
+export function createOrder(payload) {
+  return fetch(`${API_URL}/api/orders`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).then(parseOrThrow)
 }
 
-export function getOrderById(orderId) {
-  return getOrders().find((o) => o.orderId === orderId) ?? null
+export function getOrders(phone) {
+  return fetch(`${API_URL}/api/orders?phone=${encodeURIComponent(phone)}`).then(parseOrThrow)
 }
 
-export function createOrder(order) {
-  const orders = getLocalOrders()
-  writeStorage(KEY, [order, ...orders])
-  return order
+export function getOrderById(orderId, phone) {
+  return fetch(`${API_URL}/api/orders/${encodeURIComponent(orderId)}?phone=${encodeURIComponent(phone)}`)
+    .then((response) => (response.status === 404 ? null : parseOrThrow(response)))
 }
 
-export function updateOrderStatus(orderId, status) {
-  const current = getOrderById(orderId)
-  if (!current) return null
-
-  const orders = getLocalOrders()
-  const index = orders.findIndex((o) => o.orderId === orderId)
-  const updated = { ...current, status }
-
-  if (index === -1) {
-    orders.push(updated)
-  } else {
-    orders[index] = updated
-  }
-
-  writeStorage(KEY, orders)
-  return updated
+export function cancelOrder(orderId, phone) {
+  return fetch(`${API_URL}/api/orders/${encodeURIComponent(orderId)}/cancel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone }),
+  }).then(parseOrThrow)
 }

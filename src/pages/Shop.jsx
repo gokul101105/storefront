@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { X } from 'lucide-react'
 import FilterPanel, { FilterToggle } from '../components/listing/FilterPanel'
 import SortSelect from '../components/listing/SortSelect'
 import ProductGrid from '../components/listing/ProductGrid'
 import { getCategories } from '../services/categoryService'
+import { formatPrice } from '../lib/format'
 import {
   getProducts,
   getProductsByIds,
@@ -91,6 +93,17 @@ export default function Shop({ sectionTitle }) {
     setSearchParams(params)
   }
 
+  // Reuses the same onChange path FilterPanel's own controls already call —
+  // not a second source of filter truth, just another way to clear one key.
+  const removeFilter = (key) => updateParams({ ...filters, sort, [key]: undefined })
+  const activeChips = [
+    activeCategory && { key: 'category', label: activeCategory.name },
+    filters.size && { key: 'size', label: `Size ${filters.size}` },
+    filters.color && { key: 'color', label: filters.color },
+    !curated && activeSection && { key: 'tag', label: activeSection[1] },
+    filters.maxPrice && { key: 'maxPrice', label: `Up to ${formatPrice(Number(filters.maxPrice))}` },
+  ].filter(Boolean)
+
   return (
     <div className="wrap shop-page">
       <p className="crumb">
@@ -109,6 +122,16 @@ export default function Shop({ sectionTitle }) {
             </p>
           </div>
           <SortSelect value={sort} curated={curated} onChange={(nextSort) => updateParams({ ...filters, sort: nextSort })} />
+
+          {activeChips.length > 0 && (
+            <div className="shop-active-filters">
+              {activeChips.map(({ key, label }) => (
+                <button key={key} type="button" className="shop-active-chip" onClick={() => removeFilter(key)}>
+                  {label} <X size={13} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <FilterPanel
@@ -116,10 +139,10 @@ export default function Shop({ sectionTitle }) {
           curated={curated}
           colors={colors}
           bounds={priceBounds}
-          open={filtersOpen}
           onToggle={filtersOpen ? () => setFiltersOpen(false) : undefined}
           onChange={(nextFilters) => updateParams({ ...nextFilters, sort, q: filters.q })}
           onClear={() => updateParams({ q: filters.q })}
+          resultCount={filtered.length}
         />
 
         <div className="shop-listing">

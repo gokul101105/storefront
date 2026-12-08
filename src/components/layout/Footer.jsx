@@ -39,7 +39,7 @@ export default function Footer() {
         <div>
           <h3>Customer support</h3>
           <Link to="/contact">Contact Us</Link>
-          <Link to="/pages/faq">FAQ</Link>
+          <Link to="/faq">FAQ</Link>
           {policies.map(([name, slug]) => (
             <Link key={slug} to={`/pages/${slug}`}>
               {name}

@@ -21,3 +21,9 @@ export function getMenuLinks() {
   })
   return menuRequest
 }
+
+// Homepage product sections, admin-managed separately from nav/footer links
+// (the two are mutually exclusive on the backend — see menuController.js).
+export function getHomeSections() {
+  return getJson('/api/menu?active=true&section=true', 'homepage sections')
+}

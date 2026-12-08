@@ -1,9 +1,11 @@
 import { useState } from 'react'
 
-const EMPTY = { line1: '', city: '', state: '', pincode: '', isDefault: false }
+const EMPTY = { name: '', line1: '', city: '', state: '', pincode: '', isDefault: false }
 
-export default function AddressForm({ onSave, onCancel }) {
-  const [form, setForm] = useState(EMPTY)
+// Pass `address` to edit an existing one in place (same id preserved on
+// save) — omit it (as Checkout.jsx does) to add a brand-new address.
+export default function AddressForm({ address, onSave, onCancel }) {
+  const [form, setForm] = useState(address ?? EMPTY)
   const [errors, setErrors] = useState({})
 
   function set(key, value) {
@@ -13,6 +15,7 @@ export default function AddressForm({ onSave, onCancel }) {
   function handleSubmit(e) {
     e.preventDefault()
     const nextErrors = {}
+    if (!form.name.trim()) nextErrors.name = 'Name is required'
     if (!form.line1.trim()) nextErrors.line1 = 'Address is required'
     if (!form.city.trim()) nextErrors.city = 'City is required'
     if (!form.state.trim()) nextErrors.state = 'State is required'
@@ -23,14 +26,19 @@ export default function AddressForm({ onSave, onCancel }) {
       setErrors(nextErrors)
       return
     }
-    onSave({ ...form, id: `a${Date.now()}` })
+    onSave({ ...form, id: address?.id ?? `a${Date.now()}` })
   }
 
   return (
     <form onSubmit={handleSubmit}>
       <fieldset className="address-fields">
-        <legend>New delivery address</legend>
+        <legend>{address ? 'Edit address' : 'New delivery address'}</legend>
         <div className="form-grid">
+          <label className="full">
+            Full name
+            <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} />
+            {errors.name && <span className="field-error">{errors.name}</span>}
+          </label>
           <label className="full">
             Address line
             <input type="text" value={form.line1} onChange={(e) => set('line1', e.target.value)} />

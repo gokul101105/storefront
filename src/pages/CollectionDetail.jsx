@@ -7,11 +7,21 @@ import { getCollectionBySlug, getCollectionProducts } from '../services/collecti
 
 export default function CollectionDetail() {
   const { slug } = useParams()
-  const collection = getCollectionBySlug(slug)
+  // undefined = not fetched yet, null = fetched and doesn't exist/inactive.
+  const [collection, setCollection] = useState(undefined)
   const [products, setProducts] = useState([])
 
   useEffect(() => {
     let current = true
+    // eslint-disable-next-line react/set-state-in-effect
+    setCollection(undefined)
+    getCollectionBySlug(slug)
+      .then((result) => {
+        if (current) setCollection(result)
+      })
+      .catch(() => {
+        if (current) setCollection(null)
+      })
     getCollectionProducts(slug)
       .then((rows) => {
         if (current) setProducts(rows)
@@ -23,6 +33,8 @@ export default function CollectionDetail() {
       current = false
     }
   }, [slug])
+
+  if (collection === undefined) return null
 
   if (!collection) {
     return (

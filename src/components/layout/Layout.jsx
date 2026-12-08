@@ -6,11 +6,28 @@ import MobileMenu from './MobileMenu'
 import Footer from './Footer'
 import Toast from '../shared/Toast'
 import { useCartStore } from '../../store/cartStore'
+import { useAuthStore } from '../../store/authStore'
+import { useWishlistStore } from '../../store/wishlistStore'
+import { useRecentlyViewedStore } from '../../store/recentlyViewedStore'
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
   const cartCount = useCartStore((s) => s.items.reduce((sum, i) => sum + i.qty, 0))
+  const phone = useAuthStore((s) => s.phone)
+
+  // Wishlist/Recently Viewed require login — load them once the phone is
+  // known, clear them back out on logout so a shared device never shows the
+  // previous customer's data.
+  useEffect(() => {
+    if (phone) {
+      useWishlistStore.getState().load()
+      useRecentlyViewedStore.getState().load()
+    } else {
+      useWishlistStore.getState().clear()
+      useRecentlyViewedStore.getState().clear()
+    }
+  }, [phone])
 
   useEffect(() => {
     setMenuOpen(false)

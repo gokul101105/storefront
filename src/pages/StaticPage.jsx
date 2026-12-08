@@ -1,10 +1,30 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getPageBySlug } from '../services/pageService'
 import EmptyState from '../components/shared/EmptyState'
 
 export default function StaticPage() {
   const { slug } = useParams()
-  const page = getPageBySlug(slug)
+  // undefined = not fetched yet, null = fetched and doesn't exist.
+  const [page, setPage] = useState(undefined)
+
+  useEffect(() => {
+    let current = true
+    // eslint-disable-next-line react/set-state-in-effect
+    setPage(undefined)
+    getPageBySlug(slug)
+      .then((result) => {
+        if (current) setPage(result)
+      })
+      .catch(() => {
+        if (current) setPage(null)
+      })
+    return () => {
+      current = false
+    }
+  }, [slug])
+
+  if (page === undefined) return null
 
   if (!page) {
     return (
@@ -28,7 +48,7 @@ export default function StaticPage() {
         <Link to="/">Home</Link> / {page.title}
       </p>
       <h1>{page.title}</h1>
-      <p>{page.body}</p>
+      <p style={{ whiteSpace: 'pre-wrap' }}>{page.body}</p>
     </div>
   )
 }

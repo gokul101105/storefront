@@ -1,7 +1,7 @@
 import ProductCard from './ProductCard'
 import EmptyState from '../shared/EmptyState'
 
-export default function ProductGrid({ products, filtered = false }) {
+export default function ProductGrid({ products, filtered = false, onRemoveWishlist }) {
   if (products.length === 0) {
     return (
       <EmptyState
@@ -18,7 +18,7 @@ export default function ProductGrid({ products, filtered = false }) {
   return (
     <div className="product-grid">
       {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
+        <ProductCard key={p.id} product={p} onRemoveWishlist={onRemoveWishlist} />
       ))}
     </div>
   )

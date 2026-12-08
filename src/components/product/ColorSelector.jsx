@@ -1,4 +1,4 @@
-import { SWATCH_HEX } from '../../lib/swatches'
+import { swatchColor } from '../../lib/swatches'
 
 export default function ColorSelector({ colors, value, onChange }) {
   if (colors.length <= 1) return null
@@ -22,7 +22,7 @@ export default function ColorSelector({ colors, value, onChange }) {
             {c.imageUrl ? (
               <img src={c.imageUrl} alt="" width="72" height="88" />
             ) : (
-              <i aria-hidden="true" style={{ background: c.hex ?? SWATCH_HEX[c.name] ?? '#ccc' }} />
+              <i aria-hidden="true" style={{ background: swatchColor(c) }} />
             )}
             <span className="color-thumb-name">{c.name}</span>
           </button>
