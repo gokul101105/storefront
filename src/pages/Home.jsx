@@ -56,6 +56,12 @@ export default function Home() {
       <CategoryGrid categories={categories} />
       {sections.map((item) => {
         const { linkTo, tag, productIds } = parseSectionLink(item.link)
+        // The admin's Section tab "Customization Banner" item (bare /custom
+        // link) lets the banner be positioned and toggled like any other
+        // homepage section instead of always sitting fixed before the footer.
+        if (linkTo === '/custom') {
+          return <CustomDesignBanner key={item._id} banner={custom} />
+        }
         if (productIds.length > 0 || tag) {
           return <ProductSection key={item._id} title={item.label} tag={tag} productIds={productIds} linkTo={linkTo} />
         }
@@ -70,7 +76,6 @@ export default function Home() {
         const { linkTo, tag, productIds } = parseSectionLink(item.link)
         return linkTo === '/collections' && !tag && productIds.length === 0
       }) && collections.map((c) => <CollectionShowcase key={c.slug} slug={c.slug} />)}
-      <CustomDesignBanner banner={custom} />
       <FeatureStrip />
     </div>
   )

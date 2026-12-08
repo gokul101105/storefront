@@ -1,22 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { getCategories } from '../../services/categoryService'
 import { submitCustomDesign } from '../../services/customDesignService'
+import { getCustomizationOptions } from '../../services/customizationOptionService'
 import { MAX_SIDES, validateArtworkFile } from '../../lib/artworkUpload'
 import GarmentPreviewStudio from '../custom/GarmentPreviewStudio'
 import GarmentCategoryCards from '../custom/GarmentCategoryCards'
 import ColorSelector from '../product/ColorSelector'
-import SizeSelector from '../product/SizeSelector'
+import CustomSizeSelector from '../custom/CustomSizeSelector'
 import QuantityStepper from '../product/QuantityStepper'
 import ArtworkSideCard from '../custom/ArtworkSideCard'
 import AddSideControl from '../custom/AddSideControl'
 import ArtworkGuidelines from '../custom/ArtworkGuidelines'
 import CustomizationSummary from '../custom/CustomizationSummary'
-
-const SIZES = ['S', 'M', 'L', 'XL']
-const ALL_SIZES_AVAILABLE = Object.fromEntries(SIZES.map((s) => [s, 1]))
-const COLORS = ['Black', 'White', 'Cream', 'Olive', 'Grey']
-const COLOR_OPTIONS = COLORS.map((name) => ({ name }))
+import EmptyState from '../shared/EmptyState'
 
 const INITIAL_SIDES = [
   { key: 'front', label: 'Front', custom: false, files: [] },
@@ -26,18 +23,41 @@ const INITIAL_SIDES = [
 let nextSideId = 1
 
 export default function CustomDesignForm() {
-  const categories = getCategories()
+  const allCategories = getCategories()
+  const [options, setOptions] = useState(null)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [sides, setSides] = useState(INITIAL_SIDES)
-  const [category, setCategory] = useState(categories[0]?.slug ?? '')
-  const [size, setSize] = useState('M')
-  const [color, setColor] = useState('Black')
+  const [category, setCategory] = useState('')
+  const [size, setSize] = useState('')
+  const [color, setColor] = useState('')
   const [qty, setQty] = useState(1)
   const [placement, setPlacement] = useState('')
   const [submitError, setSubmitError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+
+  useEffect(() => {
+    let current = true
+    getCustomizationOptions()
+      .then((rows) => {
+        if (!current) return
+        setOptions(rows)
+        const first = rows.find((r) => r.enabled)
+        if (first) {
+          setCategory(first.categorySlug)
+          setColor(first.colors[0] ?? '')
+          setSize(first.sizes[0] ?? '')
+        }
+      })
+      .catch(() => {
+        if (current) setOptions([])
+      })
+    return () => {
+      current = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   function addFiles(sideKey, files) {
     const entries = files.map((file) => {
@@ -82,6 +102,13 @@ export default function CustomDesignForm() {
     setSides((list) => list.map((s) => (s.key === sideKey ? { ...s, label } : s)))
   }
 
+  function changeCategory(nextSlug) {
+    setCategory(nextSlug)
+    const option = options?.find((r) => r.categorySlug === nextSlug)
+    setColor((current) => (option?.colors.includes(current) ? current : option?.colors[0] ?? ''))
+    setSize((current) => (option?.sizes.includes(current) ? current : option?.sizes[0] ?? ''))
+  }
+
   function handleSubmit(e) {
     e.preventDefault()
     const totalFiles = sides.reduce((sum, s) => sum + s.files.length, 0)
@@ -124,7 +151,30 @@ export default function CustomDesignForm() {
     )
   }
 
+  if (options === null) {
+    return <p className="muted">Loading customization options…</p>
+  }
+
+  // A category can be a real catalogue entry (has its own photo) or an
+  // "extra" one an admin typed into CustomizationManager with no matching
+  // catalogue record — fall back to its stored categoryName with no image.
+  const categories = options
+    .filter((r) => r.enabled)
+    .map((r) => allCategories.find((c) => c.slug === r.categorySlug) ?? { slug: r.categorySlug, name: r.categoryName })
+
+  if (!categories.length) {
+    return (
+      <EmptyState
+        title="Customization isn't available right now"
+        text="Check back soon — we're not accepting custom design uploads for any garment at the moment."
+      />
+    )
+  }
+
   const selectedCategory = categories.find((c) => c.slug === category)
+  const selectedOption = options.find((r) => r.categorySlug === category)
+  const colorOptions = (selectedOption?.colors ?? []).map((name) => ({ name }))
+  const availableSizes = selectedOption?.sizes ?? []
 
   return (
     <div className="custom-studio">
@@ -138,7 +188,7 @@ export default function CustomDesignForm() {
             <span className="custom-section-number">01</span>
             <h2>Choose Your Garment</h2>
           </header>
-          <GarmentCategoryCards categories={categories} value={category} onChange={setCategory} />
+          <GarmentCategoryCards categories={categories} value={category} onChange={changeCategory} />
         </section>
 
         <section className="custom-section">
@@ -147,8 +197,8 @@ export default function CustomDesignForm() {
             <h2>Select Colour &amp; Size</h2>
           </header>
           <div className="custom-field-row">
-            <ColorSelector colors={COLOR_OPTIONS} value={color} onChange={setColor} />
-            <SizeSelector stock={ALL_SIZES_AVAILABLE} value={size} onChange={setSize} />
+            <ColorSelector colors={colorOptions} value={color} onChange={setColor} />
+            <CustomSizeSelector sizes={availableSizes} value={size} onChange={setSize} />
           </div>
         </section>
 

@@ -711,6 +711,42 @@ header {
   justify-content: flex-end;
 }
 
+.hero-buttons .button {
+  position: relative;
+  z-index: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.hero-buttons .button:hover {
+  transform: translateY(-1px);
+}
+
+.hero-buttons .button:active {
+  transform: translateY(0);
+}
+
+/* The global a:focus-visible outline is ink-on-ink here — this sits over a
+   photo, so it needs to be visible against dark imagery too. */
+.hero-buttons .button:focus-visible {
+  outline-color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-buttons .button {
+    transition: none;
+  }
+
+  .hero-buttons .button:hover {
+    transform: none;
+  }
+}
+
 .eyebrow {
   display: flex;
   align-items: center;

@@ -21,6 +21,10 @@ export default function HeroBanner({ banners }) {
   const trackRef = useRef(null)
   const autoplayTimer = useRef(null)
   const resumeTimer = useRef(null)
+  // Outlives drag.current (which is cleared on pointerup, before the
+  // synthetic click fires) so onClickCapture can still tell a real drag from
+  // a plain click at the moment the click event actually arrives.
+  const suppressClick = useRef(false)
 
   function startAutoplay() {
     clearInterval(autoplayTimer.current)
@@ -56,20 +60,28 @@ export default function HeroBanner({ banners }) {
     if (banners.length <= 1) return
     pauseAutoplay()
     const width = trackRef.current.getBoundingClientRect().width
-    drag.current = { startX: event.clientX, pointerId: event.pointerId, moved: false, width }
+    drag.current = { startX: event.clientX, pointerId: event.pointerId, width, captured: false }
     setIsDragging(true)
-    trackRef.current.setPointerCapture(event.pointerId)
   }
 
   function onPointerMove(event) {
     if (!drag.current) return
     const delta = event.clientX - drag.current.startX
-    if (Math.abs(delta) > 3) drag.current.moved = true
+    // Pointer capture is grabbed lazily, only once the gesture actually
+    // moves past the jitter threshold — capturing on every pointerdown
+    // (including a plain click) retargets the click away from whatever the
+    // pointer landed on, which is what was silently swallowing clicks on the
+    // slide's own CTA link.
+    if (!drag.current.captured && Math.abs(delta) > 3) {
+      trackRef.current.setPointerCapture(event.pointerId)
+      drag.current.captured = true
+      suppressClick.current = true
+    }
     setDragPx(delta)
   }
 
   function onPointerUp(event) {
-    trackRef.current?.releasePointerCapture(event.pointerId)
+    if (drag.current?.captured) trackRef.current?.releasePointerCapture(event.pointerId)
     if (drag.current) {
       // Positive delta = dragged right = reveal the previous slide.
       const fraction = dragPx / drag.current.width
@@ -84,7 +96,10 @@ export default function HeroBanner({ banners }) {
 
   function onClickCapture(event) {
     // A drag that ended on top of a link shouldn't trigger navigation.
-    if (drag.current?.moved) event.preventDefault()
+    if (suppressClick.current) {
+      event.preventDefault()
+      suppressClick.current = false
+    }
   }
 
   return (
