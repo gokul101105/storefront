@@ -3,6 +3,7 @@ import { UserRound, ShoppingBag, Heart, Menu } from 'lucide-react'
 import SearchBar from './SearchBar'
 import NavBar from './NavBar'
 import Wordmark from '../shared/Wordmark'
+import brandMark from '../../assets/drippstore_secondary_logo_transparent.png'
 import { useAuthStore } from '../../store/authStore'
 import { useWishlistStore } from '../../store/wishlistStore'
 
@@ -16,9 +17,14 @@ export default function Header({ cartCount = 0, onMenuClick }) {
   return (
     <header>
       <div className="header-inner">
-        <button className="icon mobile-menu" type="button" aria-label="Open navigation" onClick={onMenuClick}>
-          <Menu aria-hidden="true" />
-        </button>
+        <div className="header-left">
+          <button className="icon mobile-menu" type="button" aria-label="Open navigation" onClick={onMenuClick}>
+            <Menu aria-hidden="true" />
+          </button>
+          <Link to="/" aria-label="The Dripp Store home">
+            <img className="header-logo" src={brandMark} alt="" />
+          </Link>
+        </div>
         <Link to="/" aria-label="The Dripp Store home" className="header-brand">
           <Wordmark />
         </Link>

@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 import FilterPanel, { FilterToggle } from '../components/listing/FilterPanel'
 import SortSelect from '../components/listing/SortSelect'
 import ProductGrid from '../components/listing/ProductGrid'
-import { getCategories } from '../services/categoryService'
+import { getCategories, getHomeCategories } from '../services/categoryService'
 import { formatPrice } from '../lib/format'
 import {
   getProducts,
@@ -22,11 +22,28 @@ const PER_PAGE = 12
 export default function Shop({ sectionTitle }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [categories, setCategories] = useState(getCategories)
   const [allProducts, setAllProducts] = useState([])
   const [curatedProducts, setCuratedProducts] = useState([])
   const productIds = getSelectedProductIds(searchParams)
   const curated = productIds.length > 0
   const catalogue = curated ? curatedProducts : allProducts
+
+  useEffect(() => {
+    let current = true
+    getHomeCategories()
+      .then((rows) => {
+        if (!current) return
+        const bySlug = new Map([...getCategories(), ...rows].map((category) => [category.slug, category]))
+        setCategories([...bySlug.values()])
+      })
+      .catch(() => {
+        // Keep the bundled categories available when the live catalogue is unavailable.
+      })
+    return () => {
+      current = false
+    }
+  }, [])
 
   useEffect(() => {
     let current = true
@@ -72,7 +89,7 @@ export default function Shop({ sectionTitle }) {
   }
   const sort = searchParams.get('sort') || (curated ? 'selected' : 'newest')
   const page = Number(searchParams.get('page') || 1)
-  const activeCategory = getCategories().find((c) => c.slug === filters.category)
+  const activeCategory = categories.find((c) => c.slug === filters.category)
   const activeSection = SHOP_SECTION_TAGS.find(([tag]) => tag === filters.tag)
   const title = sectionTitle ?? activeSection?.[1] ?? activeCategory?.name ?? 'Shop All'
   const hasFilters = curated || Object.entries(filters).some(([key, value]) => key !== 'q' && value)
@@ -135,6 +152,7 @@ export default function Shop({ sectionTitle }) {
         </div>
 
         <FilterPanel
+          categories={categories}
           filters={filters}
           curated={curated}
           colors={colors}

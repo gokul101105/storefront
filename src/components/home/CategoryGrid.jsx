@@ -8,7 +8,7 @@ import { useDragCarousel } from '../../lib/useDragCarousel'
 const categoryKey = (category) => category.id ?? category._id
 
 export default function CategoryGrid({ categories }) {
-  const { trackRef, onPointerDown, onPointerMove, onPointerUp, onClickCapture } = useDragCarousel(categories.length)
+  const { trackRef, onPointerDown, onPointerMove, onPointerEnd, onClickCapture } = useDragCarousel(categories.length)
 
   return (
     <section className="wrap section" id="categories">
@@ -24,8 +24,9 @@ export default function CategoryGrid({ categories }) {
           ref={trackRef}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerLeave={onPointerUp}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          onPointerLeave={onPointerEnd}
           onClickCapture={onClickCapture}
         >
           {/* The list is rendered twice so the autoplay loop (see useDragCarousel)

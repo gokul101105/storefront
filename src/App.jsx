@@ -16,9 +16,14 @@ import Wishlist from './pages/Wishlist'
 import AccountOrders from './pages/AccountOrders'
 import AccountOrderDetail from './pages/AccountOrderDetail'
 import StaticPage from './pages/StaticPage'
-import Faq from './pages/Faq'
 import Contact from './pages/Contact'
 import CustomDesign from './pages/CustomDesign'
+import ContactUsPage from './pages/ContactUsPage'
+import FaqPage from './pages/FaqPage'
+import ShippingPolicyPage from './pages/ShippingPolicyPage'
+import ReturnRefundPolicyPage from './pages/ReturnRefundPolicyPage'
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
+import TermsConditionsPage from './pages/TermsConditionsPage'
 import ProtectedRoute from './components/account/ProtectedRoute'
 
 export default function App() {
@@ -76,9 +81,14 @@ export default function App() {
           }
         />
         <Route path="/pages/:slug" element={<StaticPage />} />
-        <Route path="/faq" element={<Faq />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/custom" element={<CustomDesign />} />
+        <Route path="/contact-us" element={<ContactUsPage />} />
+        <Route path="/faq" element={<FaqPage />} />
+        <Route path="/shipping-policy" element={<ShippingPolicyPage />} />
+        <Route path="/return-and-refund-policy" element={<ReturnRefundPolicyPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms-and-conditions" element={<TermsConditionsPage />} />
       </Route>
     </Routes>
   )

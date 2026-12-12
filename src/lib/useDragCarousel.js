@@ -10,10 +10,12 @@ import { useEffect, useRef } from 'react'
 // jump is invisible and the circuit looks continuous.
 const AUTOPLAY_INTERVAL = 2800
 const RESUME_DELAY = 4000
+const DRAG_THRESHOLD = 3
 
 export function useDragCarousel(itemCount) {
   const trackRef = useRef(null)
   const drag = useRef(null)
+  const suppressClick = useRef(false)
   const autoplayTimer = useRef(null)
   const resumeTimer = useRef(null)
 
@@ -60,6 +62,7 @@ export function useDragCarousel(itemCount) {
 
   function startAutoplay() {
     clearInterval(autoplayTimer.current)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     autoplayTimer.current = setInterval(advance, AUTOPLAY_INTERVAL)
   }
 
@@ -80,7 +83,7 @@ export function useDragCarousel(itemCount) {
     const el = trackRef.current
     if (!el || itemCount === 0) return
     el.addEventListener('scrollend', wrapIfNeeded)
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startAutoplay()
+    startAutoplay()
     return () => {
       pauseAutoplay()
       el.removeEventListener('scrollend', wrapIfNeeded)
@@ -92,44 +95,50 @@ export function useDragCarousel(itemCount) {
 
   function onPointerDown(event) {
     const el = trackRef.current
-    if (!el) return
+    if (!el || !event.isPrimary || event.button !== 0 || drag.current) return
     pauseAutoplay()
-    drag.current = { startX: event.clientX, scrollLeft: el.scrollLeft, moved: false }
-    el.setPointerCapture(event.pointerId)
+    suppressClick.current = false
+    const scrollLeft = el.scrollLeft
+    el.scrollTo({ left: scrollLeft, behavior: 'auto' })
+    drag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      scrollLeft,
+      moved: false,
+    }
   }
 
   function onPointerMove(event) {
     const el = trackRef.current
-    if (!el || !drag.current) return
-    const delta = event.clientX - drag.current.startX
-    if (Math.abs(delta) > 3) drag.current.moved = true
-    el.scrollLeft = drag.current.scrollLeft - delta
+    const gesture = drag.current
+    if (!el || gesture?.pointerId !== event.pointerId) return
+    const deltaX = event.clientX - gesture.startX
+    if (!gesture.moved) {
+      const deltaY = event.clientY - gesture.startY
+      if (Math.abs(deltaX) <= Math.max(DRAG_THRESHOLD, Math.abs(deltaY))) return
+      // Capturing on pointerdown retargets the click away from the category link.
+      el.setPointerCapture(event.pointerId)
+      gesture.moved = true
+    }
+    el.scrollLeft = gesture.scrollLeft - deltaX
   }
 
-  function onPointerUp(event) {
-    // Guards against a duplicate/reentrant call — e.g. a pointerleave firing
-    // right after pointerup once capture is released below — so cleanup
-    // (critically, scheduleResume) only ever runs once per real drag.
-    if (!drag.current) return
-    const el = trackRef.current
-    try {
-      el?.releasePointerCapture(event.pointerId)
-    } catch {
-      // Already released — releasePointerCapture throws if the pointer isn't
-      // currently captured, which would otherwise abort this function before
-      // reaching scheduleResume() below, leaving autoplay paused forever.
-    }
-    // Only a real drag needs correcting back onto a card boundary — a plain
-    // click/tap shouldn't trigger a scroll animation.
-    if (drag.current.moved) snapToNearestCard()
+  function onPointerEnd(event) {
+    const gesture = drag.current
+    if (gesture?.pointerId !== event.pointerId) return
     drag.current = null
+    suppressClick.current = gesture.moved
+    if (gesture.moved) snapToNearestCard()
     scheduleResume()
   }
 
   function onClickCapture(event) {
-    // A drag that ended on top of a link shouldn't trigger navigation.
-    if (drag.current?.moved) event.preventDefault()
+    // Click follows pointerup. Keyboard activation has no pointer click count.
+    if (!suppressClick.current || event.detail === 0) return
+    suppressClick.current = false
+    event.preventDefault()
   }
 
-  return { trackRef, onPointerDown, onPointerMove, onPointerUp, onClickCapture }
+  return { trackRef, onPointerDown, onPointerMove, onPointerEnd, onClickCapture }
 }

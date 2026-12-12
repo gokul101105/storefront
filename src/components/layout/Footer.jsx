@@ -2,18 +2,20 @@ import { Link } from 'react-router-dom'
 import { AtSign, MessageCircle } from 'lucide-react'
 import Wordmark from '../shared/Wordmark'
 import { useMenuLinks } from '../../lib/useMenuLinks'
+import { supportConfig, whatsappLink } from '../../config/support'
 
 const COPYRIGHT_YEAR = new Date().getFullYear()
 
 const policies = [
-  ['Shipping Policy', 'shipping'],
-  ['Return and Refund Policy', 'returns'],
-  ['Privacy Policy', 'privacy'],
-  ['Terms and Conditions', 'terms'],
+  ['Shipping Policy', '/shipping-policy'],
+  ['Return and Refund Policy', '/return-and-refund-policy'],
+  ['Privacy Policy', '/privacy-policy'],
+  ['Terms and Conditions', '/terms-and-conditions'],
 ]
 
 export default function Footer() {
   const shopLinks = useMenuLinks().slice(1)
+  const waLink = whatsappLink()
 
   return (
     <footer>
@@ -38,22 +40,34 @@ export default function Footer() {
         </div>
         <div>
           <h3>Customer support</h3>
-          <Link to="/contact">Contact Us</Link>
+          <Link to="/contact-us">Contact Us</Link>
           <Link to="/faq">FAQ</Link>
-          {policies.map(([name, slug]) => (
-            <Link key={slug} to={`/pages/${slug}`}>
+          {policies.map(([name, path]) => (
+            <Link key={path} to={path}>
               {name}
             </Link>
           ))}
         </div>
         <div>
           <h3>Social</h3>
-          <span>
-            <AtSign size={16} aria-hidden="true" /> Instagram
-          </span>
-          <span>
-            <MessageCircle size={16} aria-hidden="true" /> WhatsApp
-          </span>
+          {supportConfig.instagramUrl ? (
+            <a href={supportConfig.instagramUrl} target="_blank" rel="noreferrer">
+              <AtSign size={16} aria-hidden="true" /> Instagram
+            </a>
+          ) : (
+            <span>
+              <AtSign size={16} aria-hidden="true" /> Instagram
+            </span>
+          )}
+          {waLink ? (
+            <a href={waLink} target="_blank" rel="noreferrer">
+              <MessageCircle size={16} aria-hidden="true" /> WhatsApp
+            </a>
+          ) : (
+            <span>
+              <MessageCircle size={16} aria-hidden="true" /> WhatsApp
+            </span>
+          )}
         </div>
       </div>
       <div className="copyright">© {COPYRIGHT_YEAR} The Dripp Store</div>

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Check, ChevronDown, SlidersHorizontal } from 'lucide-react'
-import { getCategories } from '../../services/categoryService'
 import { SHOP_SECTION_TAGS } from '../../services/productService'
 import { formatPrice } from '../../lib/format'
 import { swatchColor } from '../../lib/swatches'
@@ -42,9 +41,8 @@ function FilterSection({ id, title, isOpen, onToggle, children }) {
 // Price bounds come from the shop page's already-fetched product list rather
 // than this panel re-fetching the whole catalogue itself.
 export default function FilterPanel({
-  filters, onChange, onClear, colors, bounds, onToggle, curated = false, resultCount = 0,
+  categories, filters, onChange, onClear, colors, bounds, onToggle, curated = false, resultCount = 0,
 }) {
-  const categories = getCategories()
   // Floored at 0 rather than bounds.min: when every current product shares
   // one price (min === max), a slider spanning min..max has zero length and
   // can't be dragged at all. 0..max always gives it real room to move.

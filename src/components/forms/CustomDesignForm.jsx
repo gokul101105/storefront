@@ -27,6 +27,8 @@ export default function CustomDesignForm() {
   const [options, setOptions] = useState(null)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [address, setAddress] = useState('')
+  const [city, setCity] = useState('')
   const [sides, setSides] = useState(INITIAL_SIDES)
   const [category, setCategory] = useState('')
   const [size, setSize] = useState('')
@@ -116,6 +118,10 @@ export default function CustomDesignForm() {
       setSubmitError('Enter your name and phone number.')
       return
     }
+    if (!address || !city) {
+      setSubmitError('Enter your delivery address and city.')
+      return
+    }
     if (!totalFiles) {
       setSubmitError('Upload at least one design to continue.')
       return
@@ -126,6 +132,8 @@ export default function CustomDesignForm() {
     const formData = new FormData()
     formData.append('name', name)
     formData.append('phone', phone)
+    formData.append('address', address)
+    formData.append('city', city)
     formData.append('category', category)
     formData.append('size', size)
     formData.append('color', color)
@@ -268,6 +276,26 @@ export default function CustomDesignForm() {
                 inputMode="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                required
+              />
+            </label>
+            <label className="full">
+              Delivery address
+              <input
+                type="text"
+                autoComplete="street-address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                required
+              />
+            </label>
+            <label>
+              City
+              <input
+                type="text"
+                autoComplete="address-level2"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
                 required
               />
             </label>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Minimal, hand-maintained sitemap covering the storefront's static/public
+  routes. There is no sitemap-generation build step in this project, so
+  product/collection URLs are not included here — add this app's own
+  generator later if those need to be crawlable too. Replace the domain
+  below with the real production domain (see VITE_SITE_URL in .env).
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.thedrippstore.com/</loc></url>
+  <url><loc>https://www.thedrippstore.com/shop</loc></url>
+  <url><loc>https://www.thedrippstore.com/collections</loc></url>
+  <url><loc>https://www.thedrippstore.com/custom</loc></url>
+  <url><loc>https://www.thedrippstore.com/contact-us</loc></url>
+  <url><loc>https://www.thedrippstore.com/faq</loc></url>
+  <url><loc>https://www.thedrippstore.com/shipping-policy</loc></url>
+  <url><loc>https://www.thedrippstore.com/return-and-refund-policy</loc></url>
+  <url><loc>https://www.thedrippstore.com/privacy-policy</loc></url>
+  <url><loc>https://www.thedrippstore.com/terms-and-conditions</loc></url>
+</urlset>
