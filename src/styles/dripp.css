@@ -142,7 +142,7 @@ small {
   width: 100%;
   max-width: 2020px;
   margin-inline: auto;
-  padding: 0 20px;
+  padding: 8 20px;
 }
 
 .narrow {
@@ -780,16 +780,19 @@ header {
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 20px;
 }
 
-/* New Arrivals always shows exactly 5 products (see ProductSection's
-   limit prop in Home.jsx), so its grid gets its own column count instead
-   of sharing the general 4-column .product-grid — restated at each
-   breakpoint below since a scoped selector outranks the bare .product-grid
-   rules there regardless of source order. "The Print Edit" collection
-   showcase shares the same 5 columns/alignment by design. */
+/* new-arrivals/collection-showcase sections used to get their own 5-column
+   override here while the general ProductSection grid defaulted to 4 —
+   that made the same product card render at two different sizes depending
+   on which home section it appeared in. Both now share the base 5-column
+   .product-grid above so every home-page product card (section or
+   collection showcase) renders at the same size; these selectors are kept,
+   matching the base value, only because the breakpoints below still
+   restate them and a scoped selector would otherwise outrank the bare
+   .product-grid rule there. */
 .new-arrivals .product-grid,
 .collection-showcase .product-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -969,6 +972,9 @@ header {
   margin-top: 13px;
   margin-bottom: 4px;
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .skeleton-card {
@@ -3547,7 +3553,7 @@ th {
 }
 
 .process-card-image {
-  aspect-ratio: 4/3;
+  aspect-ratio: 490 / 633;
   background: var(--color-stage);
   overflow: hidden;
   margin-bottom: 12px;
@@ -4784,4 +4790,335 @@ th {
     aspect-ratio: 16/9;
     padding: 14px;
   }
+}
+
+/* Customer auth: phone/OTP/Google sign-in, profile completion, account settings */
+
+.auth-page {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 72vh;
+  padding: 48px 20px;
+}
+
+.auth-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(20, 20, 20, 0.08);
+  max-width: 440px;
+  padding: 32px;
+  position: relative;
+  width: 100%;
+}
+
+.auth-close {
+  align-items: center;
+  border-radius: 8px;
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 36px;
+}
+
+.auth-close:hover {
+  background: var(--color-background);
+}
+
+.auth-brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.auth-brand .wordmark {
+  height: 22px;
+}
+
+.auth-icon-badge {
+  align-items: center;
+  background: var(--color-background);
+  border-radius: 999px;
+  display: flex;
+  height: 48px;
+  justify-content: center;
+  margin: 0 auto 16px;
+  width: 48px;
+}
+
+.auth-heading {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.auth-heading h1 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.25;
+  text-transform: none;
+}
+
+.auth-heading p {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  margin-top: 8px;
+}
+
+.auth-step {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-step .otp-form,
+.auth-step .profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-step label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.82rem;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.auth-step input[type="text"],
+.auth-step input[type="tel"],
+.auth-step input[type="email"] {
+  border: 1px solid var(--color-input-border);
+  border-radius: 9px;
+  font-size: 0.95rem;
+  height: 50px;
+  padding: 0 14px;
+}
+
+.auth-step input:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.auth-step .button {
+  border-radius: 9px;
+  font-size: 0.95rem;
+  height: 50px;
+  width: 100%;
+}
+
+.auth-back {
+  align-items: center;
+  align-self: flex-start;
+  color: var(--color-muted);
+  display: flex;
+  font-size: 0.85rem;
+  font-weight: 600;
+  gap: 6px;
+  margin-bottom: -4px;
+}
+
+.phone-field {
+  align-items: stretch;
+  background: var(--color-surface);
+  border: 1px solid var(--color-input-border);
+  border-radius: 9px;
+  display: flex;
+  height: 50px;
+  overflow: hidden;
+}
+
+.phone-field:focus-within {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.phone-field-code {
+  align-items: center;
+  border-right: 1px solid var(--color-divider);
+  color: var(--color-ink);
+  display: flex;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  gap: 4px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.phone-field input {
+  background: transparent;
+  border: 0;
+  flex: 1;
+  font-size: 0.95rem;
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.phone-field input:focus-visible {
+  outline: none;
+}
+
+.auth-divider {
+  align-items: center;
+  color: var(--color-muted);
+  display: flex;
+  font-size: 0.78rem;
+  gap: 12px;
+  text-transform: none;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  background: var(--color-divider);
+  content: '';
+  flex: 1;
+  height: 1px;
+}
+
+.google-button-slot {
+  display: flex;
+  justify-content: center;
+  min-height: 50px;
+}
+
+.auth-legal {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.auth-legal a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.auth-secure-note {
+  align-items: center;
+  color: var(--color-muted);
+  display: flex;
+  font-size: 0.76rem;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.auth-below {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.auth-below .text-link {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.auth-support {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.auth-support a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.otp-boxes {
+  display: flex;
+  gap: 8px;
+}
+
+.otp-box {
+  aspect-ratio: 1;
+  border: 1px solid var(--color-input-border);
+  background: var(--color-surface);
+  border-radius: 9px;
+  font-size: 1.3rem;
+  min-width: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.otp-box:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.otp-resend {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.auth-masked-phone {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.auth-spinner {
+  animation: auth-spin 0.7s linear infinite;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  border-top-color: #fff;
+  display: inline-block;
+  height: 16px;
+  width: 16px;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-spinner {
+    animation-duration: 1.4s;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 24px 16px;
+  }
+
+  .auth-card {
+    border-radius: 12px;
+    padding: 24px 20px;
+  }
+
+  .otp-boxes {
+    gap: 6px;
+  }
+}
+
+.auth-linked-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-linked-method {
+  align-items: center;
+  border: 1px solid var(--color-divider);
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 14px;
 }

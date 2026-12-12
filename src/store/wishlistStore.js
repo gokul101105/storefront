@@ -14,7 +14,7 @@ export const useWishlistStore = create((set, get) => ({
   load: () => {
     const phone = useAuthStore.getState().phone
     if (!phone) return
-    fetch(`${API_URL}/api/wishlist?phone=${encodeURIComponent(phone)}`)
+    fetch(`${API_URL}/api/wishlist?phone=${encodeURIComponent(phone)}`, { credentials: 'include' })
       .then((response) => (response.ok ? response.json() : []))
       .then((productIds) => set({ productIds }))
       .catch(() => {})
@@ -32,6 +32,7 @@ export const useWishlistStore = create((set, get) => ({
     set({ productIds })
     fetch(`${API_URL}/api/wishlist`, {
       method: 'PUT',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ phone, productIds }),
     }).catch(() => {

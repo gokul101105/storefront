@@ -16,6 +16,13 @@ export default function Layout() {
   const cartCount = useCartStore((s) => s.items.reduce((sum, i) => sum + i.qty, 0))
   const phone = useAuthStore((s) => s.phone)
 
+  // Restore the customer session (if any) once, on first mount, via
+  // GET /api/auth/customer/me — the cookie is the real session, this just
+  // refreshes the UI's cached profile.
+  useEffect(() => {
+    useAuthStore.getState().init()
+  }, [])
+
   // Wishlist/Recently Viewed require login — load them once the phone is
   // known, clear them back out on logout so a shared device never shows the
   // previous customer's data.

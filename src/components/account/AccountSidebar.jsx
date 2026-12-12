@@ -1,11 +1,12 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { LifeBuoy, LogOut, MapPin, Package, User } from 'lucide-react'
+import { LifeBuoy, LogOut, MapPin, Package, Settings, User } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 
 const NAV_ITEMS = [
   { label: 'My Profile', to: '/account', icon: User },
   { label: 'Saved Addresses', to: '/account#addresses', icon: MapPin },
   { label: 'My Orders', to: '/account/orders', icon: Package },
+  { label: 'Account Settings', to: '/account/settings', icon: Settings },
   { label: 'Help & Support', to: '/contact', icon: LifeBuoy },
 ]
 
@@ -14,8 +15,8 @@ export default function AccountSidebar() {
   const navigate = useNavigate()
   const logout = useAuthStore((s) => s.logout)
 
-  function handleSignOut() {
-    logout()
+  async function handleSignOut() {
+    await logout()
     navigate('/')
   }
 

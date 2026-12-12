@@ -1,29 +1,54 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import * as customerAuthService from '../services/customerAuthService'
 
-const TEST_OTP = '123456'
+// Real session now lives in an httpOnly cookie set by the backend — this
+// store is just a UI cache of the profile, refetched via GET /me on load.
+// Nothing sensitive (no token) is ever kept here, so no zustand `persist`.
+//
+// `phone`/`isLoggedIn` are kept as derived convenience fields alongside
+// `customer` because many existing components (Header, Cart, Checkout,
+// AccountOrders, wishlistStore, recentlyViewedStore, ...) already read
+// them directly — recomputing them here means none of those call sites
+// need to change.
+const STALE_LOCAL_AUTH_KEY = 'dripp_auth'
 
-export const useAuthStore = create(
-  persist(
-    (set) => ({
-      phone: null,
-      isLoggedIn: false,
+function deriveFields(customer) {
+  return { customer, phone: customer?.phone ?? null, isLoggedIn: Boolean(customer) }
+}
 
-      requestOtp: (phone) => {
-        set({ phone })
-        return true
-      },
+export const useAuthStore = create((set, get) => ({
+  customer: null,
+  phone: null,
+  isLoggedIn: false,
+  status: 'idle', // 'idle' | 'loading' | 'ready'
 
-      verifyOtp: (otp) => {
-        if (otp === TEST_OTP) {
-          set({ isLoggedIn: true })
-          return true
-        }
-        return false
-      },
+  setCustomer: (customer) => set(deriveFields(customer)),
+  clearCustomer: () => set(deriveFields(null)),
 
-      logout: () => set({ phone: null, isLoggedIn: false }),
-    }),
-    { name: 'dripp_auth' },
-  ),
-)
+  init: async () => {
+    if (get().status !== 'idle') return
+    set({ status: 'loading' })
+    try {
+      window.localStorage?.removeItem(STALE_LOCAL_AUTH_KEY)
+    } catch {
+      // Storage can be unavailable (private mode, blocked) — restoring the
+      // session below still works without this cleanup.
+    }
+    try {
+      const { customer } = await customerAuthService.me()
+      set({ ...deriveFields(customer), status: 'ready' })
+    } catch {
+      set({ ...deriveFields(null), status: 'ready' })
+    }
+  },
+
+  logout: async () => {
+    try {
+      await customerAuthService.logout()
+    } catch {
+      // Clear the local session view regardless — a failed network call
+      // shouldn't trap the customer in a "signed in" UI they can't use.
+    }
+    set(deriveFields(null))
+  },
+}))

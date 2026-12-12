@@ -4,25 +4,29 @@ import ImageWithFallback from '../shared/ImageWithFallback'
 const STEPS = [
   {
     step: '01',
-    image: '/images/process/01-artwork.jpg',
+    image: '/images/process/02-artwork-design.png',
+    imageAlt: 'Wave artwork on a laptop and a printed transfer sheet',
     title: 'Your Artwork',
     text: 'Send us your artwork and customization preferences.',
   },
   {
     step: '02',
-    image: '/images/process/02-garment-prep.jpg',
+    image: '/images/process/01-blank-tshirt.png',
+    imageAlt: 'Plain black T-shirt on a hanger',
     title: 'Garment Preparation',
     text: 'Your selected garment is prepared for customization.',
   },
   {
     step: '03',
-    image: '/images/process/03-printing.jpg',
+    image: '/images/process/03-printing-process.png',
+    imageAlt: 'Heat press positioned above a T-shirt and its printed transfer',
     title: 'The Printing Process',
     text: 'Your design is brought to life on your selected garment.',
   },
   {
     step: '04',
-    image: '/images/process/04-quality-check.jpg',
+    image: '/images/process/04-finished-tshirt.png',
+    imageAlt: 'Finished black T-shirt with a wave and red sun print',
     title: 'Quality Check & Packing',
     text: 'Your finished piece is checked and prepared for delivery.',
   },
@@ -39,7 +43,7 @@ export default function ProcessSection() {
         {STEPS.map((s) => (
           <article className="process-card" key={s.step}>
             <div className="process-card-image">
-              <ImageWithFallback src={s.image} alt="" width={480} height={360} />
+              <ImageWithFallback src={s.image} alt={s.imageAlt} width={490} height={633} />
             </div>
             <span className="process-card-step">{s.step}</span>
             <h3>{s.title}</h3>

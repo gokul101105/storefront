@@ -11,7 +11,7 @@ export const useRecentlyViewedStore = create((set) => ({
   load: () => {
     const phone = useAuthStore.getState().phone
     if (!phone) return
-    fetch(`${API_URL}/api/recently-viewed?phone=${encodeURIComponent(phone)}`)
+    fetch(`${API_URL}/api/recently-viewed?phone=${encodeURIComponent(phone)}`, { credentials: 'include' })
       .then((response) => (response.ok ? response.json() : []))
       .then((productIds) => set({ productIds }))
       .catch(() => {})
@@ -24,6 +24,7 @@ export const useRecentlyViewedStore = create((set) => ({
     if (!phone) return
     fetch(`${API_URL}/api/recently-viewed`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ phone, productId }),
     })

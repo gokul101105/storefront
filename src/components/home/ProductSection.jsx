@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import SectionHeader from '../shared/SectionHeader'
 import ProductGrid from '../listing/ProductGrid'
-import { getProducts, getProductsByIds } from '../../services/productService'
+import { filterProducts, getProducts, getProductsByIds } from '../../services/productService'
 
 export default function ProductSection({
   title,
@@ -17,9 +17,12 @@ export default function ProductSection({
 
   useEffect(() => {
     let current = true
+    // filterProducts() already knows "offers" means price < mrp (a computed
+    // discount, not a literal stored tag) — matching Shop's ?tag=offers
+    // behavior instead of re-deriving tag semantics here.
     const load = hasProductIds
       ? getProductsByIds(productIds)
-      : getProducts().then((rows) => rows.filter((p) => (tag ? p.tags.includes(tag) : true)).slice(0, limit))
+      : getProducts().then((rows) => (tag ? filterProducts(rows, { tag }) : rows).slice(0, limit))
     load
       .then((rows) => {
         if (current) setProducts(rows)

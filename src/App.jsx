@@ -11,6 +11,7 @@ import Checkout from './pages/Checkout'
 import OrderResult from './pages/OrderResult'
 import Login from './pages/Login'
 import Account from './pages/Account'
+import AccountSettings from './pages/AccountSettings'
 import Wishlist from './pages/Wishlist'
 import AccountOrders from './pages/AccountOrders'
 import AccountOrderDetail from './pages/AccountOrderDetail'
@@ -39,6 +40,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Account />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/account/settings"
+          element={
+            <ProtectedRoute>
+              <AccountSettings />
             </ProtectedRoute>
           }
         />
