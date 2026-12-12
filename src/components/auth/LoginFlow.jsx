@@ -28,9 +28,8 @@ export default function LoginFlow({ returnTo }) {
   const [step, setStep] = useState('phone')
   const [phone, setPhone] = useState('')
   const [cooldownMs, setCooldownMs] = useState(30000)
+  const [devCode, setDevCode] = useState(undefined)
   const [verificationTicket, setVerificationTicket] = useState(null)
-  const [linkTicket, setLinkTicket] = useState(null)
-  const [googleProfile, setGoogleProfile] = useState({ name: '', email: '' })
   const navigate = useNavigate()
   const setCustomer = useAuthStore((s) => s.setCustomer)
 
@@ -47,6 +46,7 @@ export default function LoginFlow({ returnTo }) {
     const result = await customerAuthService.sendOtp(enteredPhone)
     setPhone(enteredPhone)
     setCooldownMs(result.cooldownMs)
+    setDevCode(result.devCode)
     setStep('otp')
   }
 
@@ -65,10 +65,7 @@ export default function LoginFlow({ returnTo }) {
   async function handleGoogleCredential(idToken) {
     try {
       const result = await customerAuthService.googleSignIn(idToken)
-      if (result.status === 'returning') return finish(result.customer)
-      setLinkTicket(result.linkTicket)
-      setGoogleProfile({ name: result.suggestedName ?? '', email: result.suggestedEmail ?? '' })
-      setStep('google-phone')
+      return finish(result.customer)
     } catch (error) {
       // GoogleButton surfaces its own script-load failures inline; a
       // verification failure (suspended account, invalid token) has no
@@ -77,23 +74,12 @@ export default function LoginFlow({ returnTo }) {
     }
   }
 
-  async function handleGooglePhoneSubmit(enteredPhone) {
-    const result = await customerAuthService.googleCompleteWithOtp(linkTicket, enteredPhone)
-    setPhone(enteredPhone)
-    setCooldownMs(result.cooldownMs)
-    setStep('google-otp')
-  }
-
-  async function handleGoogleOtpVerify(code) {
-    const result = await customerAuthService.googleVerifyLinkOtp(linkTicket, phone, code, googleProfile.name)
-    return finish(result.customer)
-  }
-
   if (step === 'otp') {
     return (
       <OtpStep
         phone={phone}
         resendCooldownMs={cooldownMs}
+        devCode={devCode}
         onVerify={handleOtpVerify}
         onResend={() => customerAuthService.sendOtp(phone)}
         onChangeNumber={() => setStep('phone')}
@@ -103,29 +89,6 @@ export default function LoginFlow({ returnTo }) {
 
   if (step === 'profile') {
     return <ProfileCompleteStep phone={phone} onSubmit={handleProfileSubmit} />
-  }
-
-  if (step === 'google-phone') {
-    return (
-      <PhoneStep
-        heading="Verify your mobile number"
-        lede="Dripp requires a verified mobile number for every account, even when signing in with Google."
-        legal={false}
-        onSubmit={handleGooglePhoneSubmit}
-      />
-    )
-  }
-
-  if (step === 'google-otp') {
-    return (
-      <OtpStep
-        phone={phone}
-        resendCooldownMs={cooldownMs}
-        onVerify={handleGoogleOtpVerify}
-        onResend={() => customerAuthService.googleCompleteWithOtp(linkTicket, phone)}
-        onChangeNumber={() => setStep('google-phone')}
-      />
-    )
   }
 
   const showGoogle = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID) || import.meta.env.DEV

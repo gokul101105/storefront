@@ -1,17 +1,16 @@
-// Centralized, static contact/business configuration for the support and
-// policy pages. Every value below is intentionally blank — none of this is
-// verified, real business information, and the brief for these pages is
-// explicit that contact details must never be invented. Fill each field in
-// with the owner's confirmed details before launch; until then, the pages
-// that depend on a given field simply omit that contact method.
+// Shared contact details for the storefront footer and support pages.
+// VITE_WHATSAPP_NUMBER holds the business's 10-digit Indian mobile number
+// (no +91) — normalized here to the full international format wa.me needs.
+const configuredWhatsapp = (import.meta.env.VITE_WHATSAPP_NUMBER ?? '').replace(/\D/g, '')
+
 export const supportConfig = {
   // WhatsApp number in international format with no "+", spaces or dashes,
   // e.g. "9198XXXXXXXX".
-  whatsappNumber: '',
+  whatsappNumber: configuredWhatsapp ? '91' + configuredWhatsapp.slice(-10) : '',
   supportEmail: '',
   supportPhone: '',
   instagramHandle: '',
-  instagramUrl: '',
+  instagramUrl: import.meta.env.VITE_INSTAGRAM_URL?.trim() ?? '',
   // Free-text, e.g. "Monday-Saturday, 10 AM - 7 PM IST".
   businessHours: '',
   legalBusinessName: '',

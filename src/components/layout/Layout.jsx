@@ -4,6 +4,7 @@ import TopBar from './TopBar'
 import Header from './Header'
 import MobileMenu from './MobileMenu'
 import Footer from './Footer'
+import FloatingActions from './FloatingActions'
 import Toast from '../shared/Toast'
 import { useCartStore } from '../../store/cartStore'
 import { useAuthStore } from '../../store/authStore'
@@ -57,6 +58,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <FloatingActions />
       <Toast />
     </>
   )

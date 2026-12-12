@@ -135,14 +135,14 @@ small {
   margin-inline: auto;
 }
 
-/* Home page sections go edge-to-edge on normal screens, capped at 1920px so
-   they don't stretch unreasonably wide on ultra-wide/4K monitors; every
-   other page keeps the shared .wrap column above. */
+/* Keep homepage section backgrounds full-width with a small content inset. */
 .page-home .wrap {
   width: 100%;
   max-width: 2020px;
-  margin-inline: auto;
-  padding: 8 20px;
+}
+
+.page-home :where(.wrap) {
+  padding-inline: clamp(12px, 2vw, 20px);
 }
 
 .narrow {
@@ -4417,6 +4417,84 @@ th {
   color: #fff;
 }
 
+.floating-actions {
+  --floating-action-size: 56px;
+  --floating-action-edge: 24px;
+  position: fixed;
+  right: calc(var(--floating-action-edge) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--floating-action-edge) + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  pointer-events: none;
+}
+
+.floating-actions[data-obstructed],
+#root:has(dialog:modal) .floating-actions {
+  visibility: hidden;
+}
+
+.floating-actions-stack {
+  display: grid;
+  gap: 8px;
+  translate: 0 calc(-1 * var(--floating-actions-lift, 0px));
+}
+
+.floating-action {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--floating-action-size);
+  height: var(--floating-action-size);
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: #fff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 20%);
+  pointer-events: auto;
+}
+
+.floating-action-whatsapp {
+  background: #25d366;
+}
+
+.floating-action-icon {
+  width: 50%;
+  height: 50%;
+  transition: transform 160ms ease-out;
+}
+
+.floating-action-tooltip {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  translate: 0 -50%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 650px) {
+  .floating-actions {
+    --floating-action-size: 48px;
+    --floating-action-edge: 16px;
+  }
+}
+
+@media (min-width: 651px) and (hover: hover) and (pointer: fine) {
+  .floating-action:is(:hover, :focus-visible) .floating-action-tooltip {
+    display: block;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .floating-action:hover .floating-action-icon {
+    transform: scale(1.08);
+  }
+}
+
 .toast {
   position: fixed;
   left: 50%;
@@ -5357,6 +5435,17 @@ th {
   margin-top: 10px;
 }
 
+/* Local-dev-only: shown when no real SMS provider is configured, so the
+   OTP doesn't require tailing the backend's server console to find. */
+.auth-dev-note {
+  background: var(--color-success-bg);
+  border-left: 4px solid var(--color-success);
+  color: var(--color-success);
+  font-size: 0.8rem;
+  padding: 10px 14px;
+  margin: 14px 0;
+}
+
 .auth-below {
   display: flex;
   flex-direction: column;
@@ -5466,4 +5555,85 @@ th {
   display: flex;
   justify-content: space-between;
   padding: 12px 14px;
+}
+
+.track-order-help {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.track-order-footer-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.align-right {
+  text-align: right;
+}
+
+.order-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  max-width: 320px;
+  margin-left: auto;
+}
+
+.order-totals > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.order-totals > div:last-child {
+  border-top: 1px solid var(--color-divider);
+  font-weight: 700;
+  margin-top: 6px;
+  padding-top: 9px;
+}
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body:has(.print-sheet) * {
+    visibility: hidden;
+  }
+
+  body:has(.print-sheet) .print-sheet,
+  body:has(.print-sheet) .print-sheet * {
+    visibility: visible;
+  }
+
+  .print-sheet {
+    background: white;
+    color: black;
+    color-scheme: light;
+    display: block !important;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+  }
+
+  .print-sheet th,
+  .print-sheet td {
+    border-color: #e4e4e1;
+    padding: 3px 12px;
+  }
+
+  .print-sheet th {
+    background: #f7f7f5;
+    color: #4a4a4a;
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+  }
 }

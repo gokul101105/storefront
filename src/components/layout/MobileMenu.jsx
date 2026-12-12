@@ -52,6 +52,9 @@ export default function MobileMenu({ open, onClose }) {
         <Link to="/collections" onClick={onClose}>
           All Collections
         </Link>
+        <Link to="/track-order" onClick={onClose}>
+          Track Order
+        </Link>
         <Link to={isLoggedIn ? '/account' : '/login'} onClick={onClose}>
           Account
         </Link>

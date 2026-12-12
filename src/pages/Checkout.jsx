@@ -19,13 +19,20 @@ export default function Checkout() {
   const phone = useAuthStore((s) => s.phone)
   const navigate = useNavigate()
 
-  // null = not loaded yet.
+  // null = not loaded yet (and, for a guest, stays null forever — never fetched).
   const [user, setUser] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [products, setProducts] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
+  // Guest-only: the address (and phone) entered inline, nothing is saved anywhere.
+  const [guestAddress, setGuestAddress] = useState(null)
+  // A Google-only customer has no stored phone — collected inline here for
+  // delivery contact only, same as guest checkout, not saved to the account.
+  // (Adding a verified phone to the account itself is Account Settings'
+  // existing OTP-gated "Add mobile number" flow.)
+  const [checkoutPhone, setCheckoutPhone] = useState('')
 
   useEffect(() => {
     let current = true
@@ -42,9 +49,13 @@ export default function Checkout() {
   }, [])
 
   useEffect(() => {
-    if (!phone) return
+    // The :phone in this URL is only kept for shape compatibility — the
+    // backend always resolves the address book from the session cookie, so
+    // this must run for every logged-in customer, including one with no
+    // phone on file yet (Google-only sign-in).
+    if (!isLoggedIn) return
     let current = true
-    getUser(phone)
+    getUser(phone || 'me')
       .then((result) => {
         if (!current) return
         setUser(result)
@@ -56,17 +67,14 @@ export default function Checkout() {
     return () => {
       current = false
     }
-  }, [phone])
+  }, [isLoggedIn, phone])
 
-  // Guests may use the bag; sign-in is required only here.
-  useEffect(() => {
-    if (!isLoggedIn) navigate('/login', { state: { from: '/checkout' }, replace: true })
-  }, [isLoggedIn, navigate])
-
-  if (!isLoggedIn || products === null || user === null) return null
+  // Guest checkout is allowed — only wait on the logged-in customer's saved
+  // address book when there actually is a logged-in customer to fetch it for.
+  if (products === null || (isLoggedIn && user === null)) return null
 
   const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode, products)
-  const addresses = user.addresses
+  const addresses = isLoggedIn ? user.addresses : []
 
   if (lines.length === 0) {
     return (
@@ -92,7 +100,9 @@ export default function Checkout() {
     })
   }
 
-  const selectedAddress = addresses.find((a) => a.id === selectedId)
+  const selectedAddress = isLoggedIn ? addresses.find((a) => a.id === selectedId) : guestAddress
+  const needsPhone = isLoggedIn && !phone
+  const effectivePhone = isLoggedIn ? phone || checkoutPhone : selectedAddress?.phone
 
   function previewOrder(status) {
     return {
@@ -123,11 +133,15 @@ export default function Checkout() {
       setError('Please add a delivery address before paying.')
       return
     }
+    if (needsPhone && !/^\d{10}$/.test(checkoutPhone)) {
+      setError('Enter a valid 10-digit mobile number.')
+      return
+    }
     setError(null)
     setSubmitting(true)
     createOrder({
-      customer: selectedAddress.name || user.name,
-      phone,
+      customer: selectedAddress.name || (isLoggedIn ? user.name : ''),
+      phone: effectivePhone,
       address: selectedAddress.line1,
       city: selectedAddress.city,
       discount,
@@ -148,21 +162,50 @@ export default function Checkout() {
       <h1>Checkout</h1>
       <div className="checkout-grid">
         <div>
+          {needsPhone && (
+            <section>
+              <h2>Mobile number</h2>
+              <label htmlFor="checkout-phone">
+                <div className="phone-field">
+                  <span className="phone-field-code" aria-hidden="true">
+                    🇮🇳 +91
+                  </span>
+                  <input
+                    id="checkout-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    autoComplete="tel-national"
+                    placeholder="10-digit mobile number"
+                    value={checkoutPhone}
+                    onChange={(e) => setCheckoutPhone(e.target.value.replace(/\D/g, ''))}
+                  />
+                </div>
+                <small>Needed so we (and the courier) can reach you about this order.</small>
+              </label>
+            </section>
+          )}
           <section>
             <h2>Delivery address</h2>
-            <div className="saved-addresses">
-              {addresses.map((a) => (
-                <AddressCard key={a.id} address={a} selected={selectedId === a.id} onSelect={setSelectedId} />
-              ))}
-            </div>
-            {showForm ? (
-              <AddressForm onSave={handleSaveAddress} onCancel={() => setShowForm(false)} />
+            {isLoggedIn ? (
+              <>
+                <div className="saved-addresses">
+                  {addresses.map((a) => (
+                    <AddressCard key={a.id} address={a} selected={selectedId === a.id} onSelect={setSelectedId} />
+                  ))}
+                </div>
+                {showForm ? (
+                  <AddressForm onSave={handleSaveAddress} onCancel={() => setShowForm(false)} />
+                ) : (
+                  <div className="address-actions">
+                    <button type="button" className="text-link" onClick={() => setShowForm(true)}>
+                      Add a new address
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
-              <div className="address-actions">
-                <button type="button" className="text-link" onClick={() => setShowForm(true)}>
-                  Add a new address
-                </button>
-              </div>
+              <AddressForm requirePhone address={guestAddress} onSave={setGuestAddress} />
             )}
           </section>
 

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { useParams, useLocation, Link } from 'react-router-dom'
 import { getOrderById } from '../services/orderService'
 import { useAuthStore } from '../store/authStore'
+// After checkout, `/account/orders/:id` is unreachable for guests (no
+// session) — guests and registered customers alike are sent to the public
+// Track Order page instead, with the order id prefilled.
 import StatusBadge from '../components/account/StatusBadge'
 import EmptyState from '../components/shared/EmptyState'
 import { formatPrice } from '../lib/format'
@@ -65,7 +68,7 @@ export default function OrderResult() {
         </p>
         <div className="buy-actions">
           {success ? (
-            <Link className="button" to={`/account/orders/${order.orderId}`}>
+            <Link className="button" to={`/track-order?orderId=${encodeURIComponent(order.orderId)}`}>
               Track this order
             </Link>
           ) : (

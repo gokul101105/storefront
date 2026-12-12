@@ -81,7 +81,7 @@ export default function Cart() {
             </Link>
           </div>
           {!isLoggedIn && (
-            <p className="bag-signin">You can keep shopping as a guest. Sign in is needed at checkout.</p>
+            <p className="bag-signin">You can check out as a guest, or sign in to use a saved address.</p>
           )}
         </div>
 

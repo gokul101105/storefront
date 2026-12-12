@@ -12,6 +12,7 @@ function ChangeMobileNumber({ currentPhone, onDone }) {
   const [newPhone, setNewPhone] = useState('')
   const [error, setError] = useState(null)
   const [cooldownMs, setCooldownMs] = useState(30000)
+  const [devCode, setDevCode] = useState(undefined)
 
   function handleRequest(e) {
     e.preventDefault()
@@ -24,6 +25,7 @@ function ChangeMobileNumber({ currentPhone, onDone }) {
       .changeMobileRequest(newPhone)
       .then((result) => {
         setCooldownMs(result.cooldownMs)
+        setDevCode(result.devCode)
         setStep('otp')
       })
       .catch((err) => setError(err.message))
@@ -34,6 +36,7 @@ function ChangeMobileNumber({ currentPhone, onDone }) {
       <OtpStep
         phone={newPhone}
         resendCooldownMs={cooldownMs}
+        devCode={devCode}
         onVerify={(code) => customerAuthService.changeMobileVerify(newPhone, code).then((r) => onDone(r.customer))}
         onResend={() => customerAuthService.changeMobileRequest(newPhone)}
         onChangeNumber={() => setStep('form')}
@@ -71,6 +74,7 @@ export default function AccountSettings() {
   const showToast = useToastStore((s) => s.showToast)
   const [changingNumber, setChangingNumber] = useState(false)
   const hasGoogle = customer?.authMethods?.includes('google')
+  const hasMobile = customer?.authMethods?.includes('mobile')
 
   function handleChangeDone(updated) {
     setCustomer(updated)
@@ -115,16 +119,18 @@ export default function AccountSettings() {
           <section className="order-panel account-card">
             <div className="account-card-head">
               <h2>Mobile Number</h2>
-              <p className="muted">Changing your number requires verifying the new one.</p>
+              <p className="muted">
+                {hasMobile ? 'Changing your number requires verifying the new one.' : 'Add a verified mobile number to your account.'}
+              </p>
             </div>
             {changingNumber ? (
               <ChangeMobileNumber currentPhone={customer.phone} onDone={handleChangeDone} />
             ) : (
               <div className="auth-linked-methods">
                 <div className="auth-linked-method">
-                  <span>{customer.phone}</span>
+                  <span>{hasMobile ? customer.phone : 'No mobile number yet'}</span>
                   <button type="button" className="text-link" onClick={() => setChangingNumber(true)}>
-                    Change number
+                    {hasMobile ? 'Change number' : 'Add mobile number'}
                   </button>
                 </div>
               </div>
@@ -134,12 +140,12 @@ export default function AccountSettings() {
           <section className="order-panel account-card">
             <div className="account-card-head">
               <h2>Linked Sign-in Methods</h2>
-              <p className="muted">Mobile OTP is always available on your account.</p>
+              <p className="muted">Mobile OTP is always available once you've added a verified number.</p>
             </div>
             <div className="auth-linked-methods">
               <div className="auth-linked-method">
-                <span>Mobile — {customer.phone}</span>
-                <span className="status-tag active">Verified</span>
+                <span>Mobile{hasMobile ? ` — ${customer.phone}` : ' — not added'}</span>
+                {hasMobile && <span className="status-tag active">Verified</span>}
               </div>
               <div className="auth-linked-method">
                 <span>Google{hasGoogle ? ' — linked' : ''}</span>

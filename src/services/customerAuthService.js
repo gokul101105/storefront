@@ -27,9 +27,6 @@ export const completeProfile = (verificationTicket, name, email) =>
   post('/profile/complete', { verificationTicket, name, email })
 
 export const googleSignIn = (idToken) => post('/google', { idToken })
-export const googleCompleteWithOtp = (linkTicket, phone) => post('/google/complete-with-otp', { linkTicket, phone })
-export const googleVerifyLinkOtp = (linkTicket, phone, code, name) =>
-  post('/google/verify-link-otp', { linkTicket, phone, code, name })
 
 export const me = () => request('/me')
 export const logout = () => request('/logout', { method: 'POST' })

@@ -24,6 +24,7 @@ import ShippingPolicyPage from './pages/ShippingPolicyPage'
 import ReturnRefundPolicyPage from './pages/ReturnRefundPolicyPage'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
 import TermsConditionsPage from './pages/TermsConditionsPage'
+import TrackOrderPage from './pages/TrackOrderPage'
 import ProtectedRoute from './components/account/ProtectedRoute'
 
 export default function App() {
@@ -89,6 +90,7 @@ export default function App() {
         <Route path="/return-and-refund-policy" element={<ReturnRefundPolicyPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms-and-conditions" element={<TermsConditionsPage />} />
+        <Route path="/track-order" element={<TrackOrderPage />} />
       </Route>
     </Routes>
   )

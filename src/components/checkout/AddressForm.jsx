@@ -1,11 +1,16 @@
 import { useState } from 'react'
 
 const EMPTY = { name: '', line1: '', city: '', state: '', pincode: '', isDefault: false }
+const GUEST_EMPTY = { ...EMPTY, phone: '' }
 
 // Pass `address` to edit an existing one in place (same id preserved on
 // save) — omit it (as Checkout.jsx does) to add a brand-new address.
-export default function AddressForm({ address, onSave, onCancel }) {
-  const [form, setForm] = useState(address ?? EMPTY)
+// `requirePhone` adds a mobile number field and includes it in the saved
+// object — used for guest checkout, where there's no logged-in session to
+// supply a phone number from. Existing (logged-in) callers that omit it get
+// byte-for-byte the same form as before.
+export default function AddressForm({ address, onSave, onCancel, requirePhone = false }) {
+  const [form, setForm] = useState(address ?? (requirePhone ? GUEST_EMPTY : EMPTY))
   const [errors, setErrors] = useState({})
 
   function set(key, value) {
@@ -15,6 +20,7 @@ export default function AddressForm({ address, onSave, onCancel }) {
   function handleSubmit(e) {
     e.preventDefault()
     const nextErrors = {}
+    if (requirePhone && !/^\d{10}$/.test(form.phone)) nextErrors.phone = 'Enter a valid 10-digit mobile number'
     if (!form.name.trim()) nextErrors.name = 'Name is required'
     if (!form.line1.trim()) nextErrors.line1 = 'Address is required'
     if (!form.city.trim()) nextErrors.city = 'City is required'
@@ -39,6 +45,19 @@ export default function AddressForm({ address, onSave, onCancel }) {
             <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} />
             {errors.name && <span className="field-error">{errors.name}</span>}
           </label>
+          {requirePhone && (
+            <label className="full">
+              Mobile number
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                value={form.phone}
+                onChange={(e) => set('phone', e.target.value.replace(/\D/g, ''))}
+              />
+              {errors.phone && <span className="field-error">{errors.phone}</span>}
+            </label>
+          )}
           <label className="full">
             Address line
             <input type="text" value={form.line1} onChange={(e) => set('line1', e.target.value)} />

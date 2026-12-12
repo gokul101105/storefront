@@ -8,12 +8,17 @@ function maskPhone(phone) {
   return digits.length >= 4 ? '+91 •••••' + digits.slice(-4) : phone
 }
 
-export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, resendCooldownMs = 30000 }) {
+export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, resendCooldownMs = 30000, devCode }) {
   const [digits, setDigits] = useState(Array(LENGTH).fill(''))
   const [error, setError] = useState(null)
   const [verifying, setVerifying] = useState(false)
   const [resendRemainingMs, setResendRemainingMs] = useState(resendCooldownMs)
+  const [currentDevCode, setCurrentDevCode] = useState(devCode)
   const inputRefs = useRef([])
+
+  useEffect(() => {
+    setCurrentDevCode(devCode)
+  }, [devCode])
 
   useEffect(() => {
     inputRefs.current[0]?.focus()
@@ -73,7 +78,10 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
   function handleResend() {
     setError(null)
     onResend()
-      .then(() => setResendRemainingMs(resendCooldownMs))
+      .then((result) => {
+        setResendRemainingMs(resendCooldownMs)
+        setCurrentDevCode(result?.devCode)
+      })
       .catch((err) => setError(err.message))
   }
 
@@ -87,6 +95,12 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
         <h1>Verify your mobile number</h1>
         <p>Enter the 6-digit code sent to {maskPhone(phone)}.</p>
       </div>
+
+      {currentDevCode && (
+        <p className="auth-dev-note" role="status">
+          [Dev only] No SMS provider is configured — your code is <strong>{currentDevCode}</strong>.
+        </p>
+      )}
 
       <form className="otp-form" onSubmit={submit}>
         <div className="otp-boxes" onPaste={handlePaste} role="group" aria-label="Verification code">
