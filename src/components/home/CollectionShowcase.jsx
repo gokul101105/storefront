@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../listing/ProductCard'
+import ProductGrid from '../listing/ProductGrid'
 import { getCollectionBySlug, getCollectionProducts } from '../../services/collectionService'
 
 export default function CollectionShowcase({ slug = 'print-edit' }) {
@@ -28,7 +29,25 @@ export default function CollectionShowcase({ slug = 'print-edit' }) {
     }
   }, [slug])
 
-  if (!collection || products === null || products.length === 0) return null
+  // collection === undefined / products === null is "not loaded yet" — show
+  // a skeleton that reserves roughly the real heading + grid height instead
+  // of nothing, so the section's eventual appearance doesn't shift whatever
+  // is below it.
+  if (collection === undefined || products === null) {
+    return (
+      <section className="wrap collection-showcase" aria-hidden="true">
+        <div className="collection-showcase-head">
+          <div>
+            <div className="skeleton-line" style={{ width: '220px', height: '1.5em' }} />
+            <div className="skeleton-line short" style={{ marginTop: '8px' }} />
+          </div>
+        </div>
+        <ProductGrid products={[]} loading />
+      </section>
+    )
+  }
+
+  if (!collection || products.length === 0) return null
 
   const headingId = `collection-showcase-${slug}`
 

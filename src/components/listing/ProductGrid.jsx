@@ -1,7 +1,17 @@
 import ProductCard from './ProductCard'
 import EmptyState from '../shared/EmptyState'
 
-export default function ProductGrid({ products, filtered = false, onRemoveWishlist }) {
+export default function ProductGrid({ products, filtered = false, onRemoveWishlist, loading = false }) {
+  if (loading) {
+    return (
+      <div className="product-grid" aria-hidden="true">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="skeleton-block" style={{ aspectRatio: '480 / 600' }} />
+        ))}
+      </div>
+    )
+  }
+
   if (products.length === 0) {
     return (
       <EmptyState

@@ -8,7 +8,7 @@ import { useDragCarousel } from '../../lib/useDragCarousel'
 const categoryKey = (category) => category.id ?? category._id
 
 export default function CategoryGrid({ categories }) {
-  const { trackRef, onPointerDown, onPointerMove, onPointerEnd, onClickCapture } = useDragCarousel(categories.length)
+  const { trackRef, onPointerDown, onPointerMove, onPointerEnd, onClickCapture } = useDragCarousel(categories?.length ?? 0)
 
   return (
     <section className="wrap section" id="categories">
@@ -16,7 +16,15 @@ export default function CategoryGrid({ categories }) {
         <p className="category-eyebrow">Shop by</p>
         <h2>Category</h2>
       </div>
-      {categories.length === 0 ? (
+      {categories === null ? (
+        <div className="category-grid" aria-hidden="true">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div className="category" key={i}>
+              <div className="skeleton-block" style={{ width: '100%', aspectRatio: '480 / 560' }} />
+            </div>
+          ))}
+        </div>
+      ) : categories.length === 0 ? (
         <EmptyState title="No categories" text="Categories will appear here when the catalogue is available." />
       ) : (
         <div

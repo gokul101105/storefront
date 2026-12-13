@@ -12,8 +12,13 @@ import { getCollections } from '../services/collectionService'
 import { parseSectionLink } from '../lib/sectionLink'
 
 export default function Home() {
-  const [heroBanners, setHeroBanners] = useState([])
-  const [categories, setCategories] = useState([])
+  // null = not loaded yet (render a space-reserving skeleton); [] = loaded,
+  // genuinely nothing to show. Starting these at [] made every section's
+  // loading state indistinguishable from "really is empty", so each one
+  // flashed its empty state and then popped in once data arrived — the
+  // dominant source of this page's layout shift.
+  const [heroBanners, setHeroBanners] = useState(null)
+  const [categories, setCategories] = useState(null)
   const [sections, setSections] = useState([])
   const [collections, setCollections] = useState([])
   const custom = getBannerByPlacement('custom')

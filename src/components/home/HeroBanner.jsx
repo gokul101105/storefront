@@ -28,7 +28,7 @@ export default function HeroBanner({ banners }) {
 
   function startAutoplay() {
     clearInterval(autoplayTimer.current)
-    if (banners.length <= 1) return
+    if (!banners || banners.length <= 1) return
     autoplayTimer.current = setInterval(() => {
       setIndex((i) => (i + 1) % banners.length)
     }, AUTOPLAY_MS)
@@ -48,7 +48,9 @@ export default function HeroBanner({ banners }) {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startAutoplay()
     return pauseAutoplay
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [banners.length])
+  }, [banners?.length])
+
+  if (banners === null) return <section className="hero skeleton-block" aria-hidden="true" />
 
   if (banners.length === 0) return null
 

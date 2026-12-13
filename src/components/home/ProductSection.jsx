@@ -36,15 +36,10 @@ export default function ProductSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tag, limit, hasProductIds, productIds?.join(',')])
 
-  // Render nothing while the fetch is in flight (matching the hero
-  // banner/category sections above it on Home) rather than flashing
-  // ProductGrid's "No products available" empty state before data arrives.
-  if (products === null) return null
-
   return (
     <section className={`wrap section ${className}`.trim()}>
       <SectionHeader title={title} linkText={linkText} linkTo={linkTo} />
-      <ProductGrid products={products} />
+      <ProductGrid products={products ?? []} loading={products === null} />
     </section>
   )
 }
