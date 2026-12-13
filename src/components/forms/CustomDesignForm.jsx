@@ -14,6 +14,7 @@ import AddSideControl from '../custom/AddSideControl'
 import ArtworkGuidelines from '../custom/ArtworkGuidelines'
 import CustomizationSummary from '../custom/CustomizationSummary'
 import EmptyState from '../shared/EmptyState'
+import ErrorState from '../shared/ErrorState'
 
 const INITIAL_SIDES = [
   { key: 'front', label: 'Front', custom: false, files: [] },
@@ -25,6 +26,8 @@ let nextSideId = 1
 export default function CustomDesignForm() {
   const allCategories = getCategories()
   const [options, setOptions] = useState(null)
+  const [optionsError, setOptionsError] = useState(null)
+  const [retryToken, setRetryToken] = useState(0)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
@@ -41,6 +44,7 @@ export default function CustomDesignForm() {
 
   useEffect(() => {
     let current = true
+    setOptionsError(null)
     getCustomizationOptions()
       .then((rows) => {
         if (!current) return
@@ -52,14 +56,14 @@ export default function CustomDesignForm() {
           setSize(first.sizes[0] ?? '')
         }
       })
-      .catch(() => {
-        if (current) setOptions([])
+      .catch((err) => {
+        if (current) setOptionsError(err.message)
       })
     return () => {
       current = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [retryToken])
 
   function addFiles(sideKey, files) {
     const entries = files.map((file) => {
@@ -104,6 +108,12 @@ export default function CustomDesignForm() {
     setSides((list) => list.map((s) => (s.key === sideKey ? { ...s, label } : s)))
   }
 
+  function retryOptions() {
+    setOptions(null)
+    setOptionsError(null)
+    setRetryToken((n) => n + 1)
+  }
+
   function changeCategory(nextSlug) {
     setCategory(nextSlug)
     const option = options?.find((r) => r.categorySlug === nextSlug)
@@ -114,6 +124,19 @@ export default function CustomDesignForm() {
   function handleSubmit(e) {
     e.preventDefault()
     const totalFiles = sides.reduce((sum, s) => sum + s.files.length, 0)
+    const option = options?.find((r) => r.categorySlug === category)
+    if (!category) {
+      setSubmitError('Select a garment category.')
+      return
+    }
+    if (option?.colors.length && !color) {
+      setSubmitError('Select a colour.')
+      return
+    }
+    if (option?.sizes.length && !size) {
+      setSubmitError('Select a size.')
+      return
+    }
     if (!name || !phone) {
       setSubmitError('Enter your name and phone number.')
       return
@@ -159,8 +182,50 @@ export default function CustomDesignForm() {
     )
   }
 
+  if (optionsError) {
+    return (
+      <ErrorState
+        message={optionsError || 'Could not load customization options.'}
+        retry={retryOptions}
+      />
+    )
+  }
+
   if (options === null) {
-    return <p className="muted">Loading customization options…</p>
+    return (
+      <div className="custom-studio" aria-busy="true" aria-live="polite">
+        <div className="custom-studio-preview">
+          <div className="skeleton-block custom-preview-skeleton" />
+        </div>
+        <div className="custom-studio-fields">
+          <div className="custom-section">
+            <div className="skeleton-line short" />
+            <div className="garment-cards">
+              <div className="skeleton-block custom-garment-skeleton" />
+              <div className="skeleton-block custom-garment-skeleton" />
+              <div className="skeleton-block custom-garment-skeleton" />
+              <div className="skeleton-block custom-garment-skeleton" />
+            </div>
+          </div>
+          <div className="custom-section">
+            <div className="skeleton-line short" />
+            <div className="color-cards">
+              <div className="skeleton-block custom-card-skeleton" />
+              <div className="skeleton-block custom-card-skeleton" />
+              <div className="skeleton-block custom-card-skeleton" />
+              <div className="skeleton-block custom-card-skeleton" />
+            </div>
+            <div className="skeleton-line short" />
+            <div className="custom-size-buttons">
+              <div className="skeleton-block custom-size-skeleton" />
+              <div className="skeleton-block custom-size-skeleton" />
+              <div className="skeleton-block custom-size-skeleton" />
+              <div className="skeleton-block custom-size-skeleton" />
+            </div>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   // A category can be a real catalogue entry (has its own photo) or an
@@ -204,8 +269,8 @@ export default function CustomDesignForm() {
             <span className="custom-section-number">02</span>
             <h2>Select Colour &amp; Size</h2>
           </header>
-          <div className="custom-field-row">
-            <ColorSelector colors={colorOptions} value={color} onChange={setColor} />
+          <div className="custom-color-size-stack">
+            <ColorSelector colors={colorOptions} value={color} onChange={setColor} variant="cards" />
             <CustomSizeSelector sizes={availableSizes} value={size} onChange={setSize} />
           </div>
         </section>
