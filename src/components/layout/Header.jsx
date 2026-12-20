@@ -7,7 +7,7 @@ import brandMark from '../../assets/drippstore_secondary_logo_transparent.png'
 import { useAuthStore } from '../../store/authStore'
 import { useWishlistStore } from '../../store/wishlistStore'
 
-export default function Header({ cartCount = 0, onMenuClick }) {
+export default function Header({ cartCount = 0, onMenuClick, navHidden = false }) {
   // Fails closed: without a session the account/wishlist icons point at sign-in.
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   const accountPath = isLoggedIn ? '/account' : '/login'
@@ -43,7 +43,7 @@ export default function Header({ cartCount = 0, onMenuClick }) {
           </Link>
         </div>
       </div>
-      <NavBar />
+      <NavBar className={`desktop-nav header-nav${navHidden ? ' is-hidden' : ''}`} />
     </header>
   )
 }

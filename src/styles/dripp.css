@@ -314,7 +314,7 @@ small {
   top: -100px;
   background: var(--color-surface);
   padding: 12px;
-  z-index: 10;
+  z-index: 50;
 }
 
 .skip:focus {
@@ -414,6 +414,12 @@ small {
   .announce-track {
     animation: none;
   }
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
 
 header {
@@ -606,10 +612,28 @@ header {
   flex-wrap: wrap;
   border-top: 1px solid var(--color-divider);
   padding-inline: 12px;
+  overflow: hidden;
+  max-height: 60px;
+  transition:
+    max-height 0.3s ease,
+    border-color 0.3s ease,
+    padding-block 0.3s ease;
+}
+
+.header-nav.is-hidden {
+  max-height: 0;
+  border-top-color: transparent;
+  padding-block: 0;
 }
 
 .header-nav:empty {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-nav {
+    transition: none;
+  }
 }
 
 .bag {
