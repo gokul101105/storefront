@@ -3,7 +3,7 @@ import { getProductsByIds } from './productService'
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000'
 
 function resolveUploadUrl(url) {
-  return url && url.startsWith('/uploads/') ? API_URL + url : url
+  return url && (url.startsWith('/uploads/') || url.startsWith('/api/')) ? API_URL + url : url
 }
 
 // Shared across concurrent callers on the same page, mirroring
