@@ -12,6 +12,8 @@ const GUEST_EMPTY = { ...EMPTY, phone: '' }
 export default function AddressForm({ address, onSave, onCancel, requirePhone = false }) {
   const [form, setForm] = useState(address ?? (requirePhone ? GUEST_EMPTY : EMPTY))
   const [errors, setErrors] = useState({})
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   function set(key, value) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -32,13 +34,23 @@ export default function AddressForm({ address, onSave, onCancel, requirePhone = 
       setErrors(nextErrors)
       return
     }
-    onSave({ ...form, id: address?.id ?? `a${Date.now()}` })
+    setSaveError('')
+    setSaving(true)
+    // onSave is expected to return a promise (both callers hit the same
+    // backend save endpoint) — wrapped in Promise.resolve so a save failure
+    // (expired session, network blip) shows up here instead of disappearing
+    // silently, which was the actual bug: nothing was ever wrong with the
+    // validation or persistence logic, just that failures went unhandled.
+    Promise.resolve(onSave({ ...form, id: address?.id ?? `a${Date.now()}` }))
+      .catch((error) => setSaveError(error?.message || 'Could not save this address. Please try again.'))
+      .finally(() => setSaving(false))
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      <fieldset className="address-fields">
+      <fieldset className="address-fields" disabled={saving}>
         <legend>{address ? 'Edit address' : 'New delivery address'}</legend>
+        {saveError && <p className="field-error" role="alert">{saveError}</p>}
         <div className="form-grid">
           <label className="full">
             Full name
@@ -95,11 +107,11 @@ export default function AddressForm({ address, onSave, onCancel, requirePhone = 
         </div>
       </fieldset>
       <div className="address-actions">
-        <button className="button" type="submit">
-          Save address
+        <button className="button" type="submit" disabled={saving}>
+          {saving ? 'Saving…' : 'Save address'}
         </button>
         {onCancel && (
-          <button type="button" className="text-link" onClick={onCancel}>
+          <button type="button" className="text-link" onClick={onCancel} disabled={saving}>
             Cancel
           </button>
         )}
