@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { MapPin, Plus } from 'lucide-react'
 import { getUser, saveAddress } from '../services/userService'
 import { useAuthStore } from '../store/authStore'
+import { useToastStore } from '../store/toastStore'
 import ProfileForm from '../components/account/ProfileForm'
 import AccountSidebar from '../components/account/AccountSidebar'
 import AddressForm from '../components/checkout/AddressForm'
@@ -43,6 +44,7 @@ export default function Account() {
     setSettingDefaultId(address.id)
     saveAddress(phone, { ...address, isDefault: true })
       .then(setUser)
+      .catch((error) => useToastStore.getState().showToast(error?.message || 'Could not set this as default. Please try again.'))
       .finally(() => setSettingDefaultId(null))
   }
 
