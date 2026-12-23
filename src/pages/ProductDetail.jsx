@@ -11,6 +11,8 @@ import RelatedProducts from '../components/product/RelatedProducts'
 import RecentlyViewed from '../components/product/RecentlyViewed'
 import ProductFaqs from '../components/product/ProductFaqs'
 import EmptyState from '../components/shared/EmptyState'
+import ErrorState from '../components/shared/ErrorState'
+import ProductDetailSkeleton from '../components/product/ProductDetailSkeleton'
 import { getProductBySlug } from '../services/productService'
 import { getCategories } from '../services/categoryService'
 import { describeFit } from '../lib/productCopy'
@@ -20,6 +22,8 @@ export default function ProductDetail() {
   const { slug } = useParams()
   // undefined = not fetched yet, null = fetched and doesn't exist.
   const [product, setProduct] = useState(undefined)
+  const [loadError, setLoadError] = useState(false)
+  const [retryToken, setRetryToken] = useState(0)
   const [userColorName, setUserColorName] = useState(null)
   const [chartOpen, setChartOpen] = useState(false)
   const addRecentlyViewed = useRecentlyViewedStore((s) => s.addRecentlyViewed)
@@ -31,6 +35,7 @@ export default function ProductDetail() {
     // data/colour mid-fetch — intentional, not deferrable to a callback.
     // eslint-disable-next-line react/set-state-in-effect
     setProduct(undefined)
+    setLoadError(false)
     setUserColorName(null)
     setChartOpen(false)
     getProductBySlug(slug)
@@ -39,14 +44,25 @@ export default function ProductDetail() {
         if (current && result) addRecentlyViewed(result.id)
       })
       .catch(() => {
-        if (current) setProduct(null)
+        if (current) setLoadError(true)
       })
     return () => {
       current = false
     }
-  }, [slug, addRecentlyViewed])
+  }, [slug, addRecentlyViewed, retryToken])
 
-  if (product === undefined) return null
+  if (loadError) {
+    return (
+      <div className="wrap inner">
+        <ErrorState
+          message="This product couldn't be loaded."
+          retry={() => setRetryToken((n) => n + 1)}
+        />
+      </div>
+    )
+  }
+
+  if (product === undefined) return <ProductDetailSkeleton />
 
   if (!product) {
     return (

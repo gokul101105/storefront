@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { AtSign, MessageCircle } from 'lucide-react'
 import Wordmark from '../shared/Wordmark'
 import { useMenuLinks } from '../../lib/useMenuLinks'
+import { useHomeBrandClick } from '../../lib/useHomeBrandClick'
 import { supportConfig, whatsappLink } from '../../config/support'
 
 const COPYRIGHT_YEAR = new Date().getFullYear()
@@ -16,12 +17,15 @@ const policies = [
 export default function Footer() {
   const shopLinks = useMenuLinks().slice(1)
   const waLink = whatsappLink()
+  const onBrandClick = useHomeBrandClick()
 
   return (
     <footer>
       <div className="footer-grid">
         <div>
-          <Wordmark />
+          <Link to="/" aria-label="The Dripp Store home" className="footer-brand" onClick={onBrandClick}>
+            <Wordmark />
+          </Link>
           <p>
             Printed tees and everyday streetwear.
             <br />

@@ -6,6 +6,7 @@ import Wordmark from '../shared/Wordmark'
 import brandMark from '../../assets/drippstore_secondary_logo_transparent.png'
 import { useAuthStore } from '../../store/authStore'
 import { useWishlistStore } from '../../store/wishlistStore'
+import { useHomeBrandClick } from '../../lib/useHomeBrandClick'
 
 export default function Header({ cartCount = 0, onMenuClick, navHidden = false }) {
   // Fails closed: without a session the account/wishlist icons point at sign-in.
@@ -13,6 +14,7 @@ export default function Header({ cartCount = 0, onMenuClick, navHidden = false }
   const accountPath = isLoggedIn ? '/account' : '/login'
   const wishlistPath = isLoggedIn ? '/wishlist' : '/login'
   const wishlistCount = useWishlistStore((s) => s.productIds.length)
+  const onBrandClick = useHomeBrandClick()
 
   return (
     <header>
@@ -21,11 +23,11 @@ export default function Header({ cartCount = 0, onMenuClick, navHidden = false }
           <button className="icon mobile-menu" type="button" aria-label="Open navigation" onClick={onMenuClick}>
             <Menu aria-hidden="true" />
           </button>
-          <Link to="/" aria-label="The Dripp Store home">
+          <Link to="/" aria-label="The Dripp Store home" onClick={onBrandClick}>
             <img className="header-logo" src={brandMark} alt="" />
           </Link>
         </div>
-        <Link to="/" aria-label="The Dripp Store home" className="header-brand">
+        <Link to="/" aria-label="The Dripp Store home" className="header-brand" onClick={onBrandClick}>
           <Wordmark />
         </Link>
         <div className="actions">
