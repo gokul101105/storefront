@@ -77,7 +77,8 @@ export function getProducts() {
 
 export async function getProductBySlug(slug) {
   const response = await fetch(`${API_URL}/api/products/${slug}?active=true`)
-  if (!response.ok) return null
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error('Could not load product.')
   return toStorefrontProduct(await response.json())
 }
 

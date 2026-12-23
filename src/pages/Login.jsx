@@ -2,11 +2,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, X } from 'lucide-react'
 import LoginFlow from '../components/auth/LoginFlow'
 import Wordmark from '../components/shared/Wordmark'
+import { useHomeBrandClick } from '../lib/useHomeBrandClick'
 
 export default function Login() {
   const location = useLocation()
   const navigate = useNavigate()
   const from = location.state?.from
+  const onBrandClick = useHomeBrandClick()
 
   return (
     <div className="auth-page">
@@ -14,7 +16,7 @@ export default function Login() {
         <button type="button" className="icon auth-close" aria-label="Close" onClick={() => navigate(from ?? '/')}>
           <X size={18} aria-hidden="true" />
         </button>
-        <Link to="/" aria-label="The Dripp Store home" className="auth-brand">
+        <Link to="/" aria-label="The Dripp Store home" className="auth-brand" onClick={onBrandClick}>
           <Wordmark />
         </Link>
         <LoginFlow returnTo={from} />

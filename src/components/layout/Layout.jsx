@@ -11,6 +11,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useWishlistStore } from '../../store/wishlistStore'
 import { useRecentlyViewedStore } from '../../store/recentlyViewedStore'
 import { useHideOnScroll } from '../../lib/useHideOnScroll'
+import { useScrollRestoration } from '../../lib/useScrollRestoration'
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -39,13 +40,10 @@ export default function Layout() {
     }
   }, [phone])
 
+  useScrollRestoration()
+
   useEffect(() => {
     setMenuOpen(false)
-    if (location.hash) {
-      requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
-    } else {
-      window.scrollTo(0, 0)
-    }
   }, [location.pathname, location.search, location.hash])
 
   return (

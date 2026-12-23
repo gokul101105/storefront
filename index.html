@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      // Set this as early as possible, before the browser gets a chance to
+      // restore a previous scroll position on refresh — the app restores
+      // scroll itself (see useScrollRestoration) so a refresh always starts
+      // at the top instead.
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual'
+      }
+    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
