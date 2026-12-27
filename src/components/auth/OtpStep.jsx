@@ -1,36 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 
-const LENGTH = 6
-
 function maskPhone(phone) {
   const digits = phone.replace(/\D/g, '')
   return digits.length >= 4 ? '+91 •••••' + digits.slice(-4) : phone
 }
 
-export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, resendCooldownMs = 30000, devCode }) {
-  const [digits, setDigits] = useState(Array(LENGTH).fill(''))
+export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, resendCooldownMs = 30000, devCode, otpLength = 4 }) {
+  const [digits, setDigits] = useState(() => Array(otpLength).fill(''))
   const [error, setError] = useState(null)
   const [verifying, setVerifying] = useState(false)
+  const [resending, setResending] = useState(false)
   const [resendRemainingMs, setResendRemainingMs] = useState(resendCooldownMs)
-  const [currentDevCode, setCurrentDevCode] = useState(devCode)
+  const [resendDevCode, setResendDevCode] = useState(undefined)
+  const currentDevCode = resendDevCode ?? devCode
   const inputRefs = useRef([])
-
-  useEffect(() => {
-    setCurrentDevCode(devCode)
-  }, [devCode])
 
   useEffect(() => {
     inputRefs.current[0]?.focus()
   }, [])
 
   useEffect(() => {
-    setResendRemainingMs(resendCooldownMs)
     const interval = setInterval(() => {
       setResendRemainingMs((ms) => Math.max(0, ms - 1000))
     }, 1000)
     return () => clearInterval(interval)
-  }, [resendCooldownMs])
+  }, [])
 
   function setDigitAt(index, value) {
     setDigits((prev) => {
@@ -43,7 +38,7 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
   function handleChange(index, value) {
     const digit = value.replace(/\D/g, '').slice(-1)
     setDigitAt(index, digit)
-    if (digit && index < LENGTH - 1) inputRefs.current[index + 1]?.focus()
+    if (digit && index < otpLength - 1) inputRefs.current[index + 1]?.focus()
   }
 
   function handleKeyDown(index, e) {
@@ -53,19 +48,19 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
   }
 
   function handlePaste(e) {
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, LENGTH)
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, otpLength)
     if (!pasted) return
     e.preventDefault()
-    setDigits(Array.from({ length: LENGTH }, (_, i) => pasted[i] ?? ''))
-    inputRefs.current[Math.min(pasted.length, LENGTH - 1)]?.focus()
+    setDigits(Array.from({ length: otpLength }, (_, i) => pasted[i] ?? ''))
+    inputRefs.current[Math.min(pasted.length, otpLength - 1)]?.focus()
   }
 
   function submit(e) {
     e.preventDefault()
     if (verifying) return
     const code = digits.join('')
-    if (code.length !== LENGTH) {
-      setError('Enter the 6-digit code')
+    if (code.length !== otpLength) {
+      setError(`Enter the ${otpLength}-digit code`)
       return
     }
     setError(null)
@@ -76,13 +71,16 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
   }
 
   function handleResend() {
+    if (resending || verifying) return
     setError(null)
+    setResending(true)
     onResend()
       .then((result) => {
         setResendRemainingMs(resendCooldownMs)
-        setCurrentDevCode(result?.devCode)
+        setResendDevCode(result?.devCode)
       })
       .catch((err) => setError(err.message))
+      .finally(() => setResending(false))
   }
 
   return (
@@ -93,7 +91,7 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
 
       <div className="auth-heading">
         <h1>Verify your mobile number</h1>
-        <p>Enter the 6-digit code sent to {maskPhone(phone)}.</p>
+        <p>Enter the {otpLength}-digit code sent to {maskPhone(phone)}.</p>
       </div>
 
       {currentDevCode && (
@@ -116,7 +114,7 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
               value={digit}
               onChange={(e) => handleChange(index, e.target.value)}
               onKeyDown={(e) => handleKeyDown(index, e)}
-              aria-label={`Digit ${index + 1} of ${LENGTH}`}
+              aria-label={`Digit ${index + 1} of ${otpLength}`}
             />
           ))}
         </div>
@@ -138,8 +136,8 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
           {resendRemainingMs > 0 ? (
             <small>Resend code in {Math.ceil(resendRemainingMs / 1000)}s</small>
           ) : (
-            <button type="button" className="text-link" onClick={handleResend}>
-              Resend code
+            <button type="button" className="text-link" onClick={handleResend} disabled={resending || verifying}>
+              {resending ? 'Resending…' : 'Resend code'}
             </button>
           )}
           <button type="button" className="text-link" onClick={onChangeNumber}>

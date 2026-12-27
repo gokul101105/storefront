@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { ArrowRight, Lock, UserRound } from 'lucide-react'
 
-export default function PhoneStep({ onSubmit, onGoogle, heading, lede, icon, legal = true }) {
+export default function PhoneStep({ onSubmit, onGoogle, heading, lede, icon, legal = true, ready = true, initError = null, otpLength = 4 }) {
   const [phone, setPhone] = useState('')
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
   function handleSubmit(e) {
     e.preventDefault()
-    if (submitting) return
+    if (submitting || !ready) return
     if (!/^\d{10}$/.test(phone)) {
       setError('Enter a valid 10-digit mobile number')
       return
@@ -53,17 +53,22 @@ export default function PhoneStep({ onSubmit, onGoogle, heading, lede, icon, leg
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
             />
           </div>
-          <small>We'll send a 6-digit verification code.</small>
+          <small>We'll send a {otpLength}-digit verification code.</small>
         </label>
-        {error && (
+        <div id="msg91-captcha-container" />
+        {(error || initError) && (
           <span className="field-error" role="alert">
-            {error}
+            {error || initError}
           </span>
         )}
-        <button className="button dark" type="submit" disabled={submitting || phone.length !== 10}>
+        <button className="button dark" type="submit" disabled={!ready || submitting || phone.length !== 10}>
           {submitting ? (
             <>
               <span className="auth-spinner" aria-hidden="true" /> Sending…
+            </>
+          ) : !ready && !initError ? (
+            <>
+              <span className="auth-spinner" aria-hidden="true" /> Loading…
             </>
           ) : (
             <>

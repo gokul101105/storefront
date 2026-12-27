@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PhoneStep from './PhoneStep'
 import OtpStep from './OtpStep'
@@ -11,6 +11,7 @@ import { safeReturnPath } from '../../utils/safeReturnPath'
 import { mergeGuestCartIntoCustomerCart } from '../../utils/mergeCart'
 import { getCustomerCart, replaceCustomerCart } from '../../services/customerCartService'
 import * as customerAuthService from '../../services/customerAuthService'
+import { getWidgetOtpLength, initMsg91Widget, retryWidgetOtp, sendWidgetOtp, verifyWidgetOtp } from '../../services/msg91Widget'
 
 async function mergeCartAfterLogin() {
   try {
@@ -30,8 +31,30 @@ export default function LoginFlow({ returnTo }) {
   const [cooldownMs, setCooldownMs] = useState(30000)
   const [devCode, setDevCode] = useState(undefined)
   const [verificationTicket, setVerificationTicket] = useState(null)
+  const [sdkReady, setSdkReady] = useState(false)
+  const [sdkError, setSdkError] = useState(null)
   const navigate = useNavigate()
   const setCustomer = useAuthStore((s) => s.setCustomer)
+
+  useEffect(() => {
+    let active = true
+    initMsg91Widget()
+      .then(() => {
+        if (active) {
+          setSdkReady(true)
+          setSdkError(null)
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setSdkReady(false)
+          setSdkError(err.message)
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const finish = useCallback(
     async (customer) => {
@@ -43,15 +66,19 @@ export default function LoginFlow({ returnTo }) {
   )
 
   async function handlePhoneSubmit(enteredPhone) {
-    const result = await customerAuthService.sendOtp(enteredPhone)
+    await sendWidgetOtp(enteredPhone)
     setPhone(enteredPhone)
-    setCooldownMs(result.cooldownMs)
-    setDevCode(result.devCode)
+    setCooldownMs(30000)
+    setDevCode(undefined)
     setStep('otp')
   }
 
   async function handleOtpVerify(code) {
-    const result = await customerAuthService.verifyOtp(phone, code)
+    const accessToken = await verifyWidgetOtp(code)
+    if (import.meta.env.DEV) {
+      console.info('[MSG91 OTP] Widget OTP verified; verifying access token with backend...')
+    }
+    const result = await customerAuthService.verifyMsg91Login(accessToken)
     if (result.status === 'returning') return finish(result.customer)
     setVerificationTicket(result.verificationTicket)
     setStep('profile')
@@ -74,14 +101,17 @@ export default function LoginFlow({ returnTo }) {
     }
   }
 
+  const otpLength = sdkReady ? getWidgetOtpLength() : 4
+
   if (step === 'otp') {
     return (
       <OtpStep
         phone={phone}
+        otpLength={otpLength}
         resendCooldownMs={cooldownMs}
         devCode={devCode}
         onVerify={handleOtpVerify}
-        onResend={() => customerAuthService.sendOtp(phone)}
+        onResend={() => retryWidgetOtp()}
         onChangeNumber={() => setStep('phone')}
       />
     )
@@ -98,6 +128,9 @@ export default function LoginFlow({ returnTo }) {
       heading="Welcome back"
       lede="Log in or create your account to continue."
       icon
+      ready={sdkReady}
+      initError={sdkError}
+      otpLength={otpLength}
       onSubmit={handlePhoneSubmit}
       onGoogle={showGoogle ? <GoogleButton onCredential={handleGoogleCredential} /> : undefined}
     />
