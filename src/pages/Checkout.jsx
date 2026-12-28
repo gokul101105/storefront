@@ -93,7 +93,7 @@ export default function Checkout() {
   }
 
   function handleSaveAddress(address) {
-    return saveAddress(phone, address).then((updatedUser) => {
+    return saveAddress(phone || 'me', { ...address, phone: effectivePhone }).then((updatedUser) => {
       setUser(updatedUser)
       setSelectedId(address.id)
       setShowForm(false)
