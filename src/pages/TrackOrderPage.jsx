@@ -28,7 +28,7 @@ export default function TrackOrderPage() {
   const [orderId, setOrderId] = useState(prefilledOrderId)
   const [phone, setPhone] = useState('')
   const [token, setToken] = useState(null)
-  const [cooldownMs, setCooldownMs] = useState(60000)
+  const [cooldownMs, setCooldownMs] = useState(15000)
   const [devCode, setDevCode] = useState(undefined)
   const [order, setOrder] = useState(null)
   const [lookupError, setLookupError] = useState(null)

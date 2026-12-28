@@ -34,6 +34,13 @@ export default function Cart() {
     }
   }, [])
 
+  // Remove saved items whose product is no longer available
+  useEffect(() => {
+    if (!products?.length) return
+    const shown = getCartTotals(items, couponCode, products).lines.map((line) => line.item)
+    if (shown.length !== items.length) useCartStore.setState({ items: shown })
+  }, [items, couponCode, products])
+
   if (products === null) return null
 
   const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode, products)
