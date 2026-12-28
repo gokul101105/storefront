@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import * as customerAuthService from '../services/customerAuthService'
+import * as customerAuthService from '../services/customerAuthService.js'
 
 // Real session now lives in an httpOnly cookie set by the backend — this
 // store is just a UI cache of the profile, refetched via GET /me on load.
@@ -22,7 +22,7 @@ export const useAuthStore = create((set, get) => ({
   isLoggedIn: false,
   status: 'idle', // 'idle' | 'loading' | 'ready'
 
-  setCustomer: (customer) => set(deriveFields(customer)),
+  setCustomer: (customer) => set({ ...deriveFields(customer), status: 'ready' }),
   clearCustomer: () => set(deriveFields(null)),
 
   init: async () => {
@@ -38,7 +38,11 @@ export const useAuthStore = create((set, get) => ({
       const { customer } = await customerAuthService.me()
       set({ ...deriveFields(customer), status: 'ready' })
     } catch {
-      set({ ...deriveFields(null), status: 'ready' })
+      if (get().customer) {
+        set({ status: 'ready' })
+      } else {
+        set({ ...deriveFields(null), status: 'ready' })
+      }
     }
   },
 

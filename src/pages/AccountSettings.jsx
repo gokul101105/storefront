@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AccountSidebar from '../components/account/AccountSidebar'
 import OtpStep from '../components/auth/OtpStep'
@@ -6,39 +6,63 @@ import GoogleButton from '../components/auth/GoogleButton'
 import { useAuthStore } from '../store/authStore'
 import { useToastStore } from '../store/toastStore'
 import * as customerAuthService from '../services/customerAuthService'
+import { getWidgetOtpLength, initMsg91Widget, retryWidgetOtp, sendWidgetOtp, verifyWidgetOtp } from '../services/msg91Widget'
 
 function ChangeMobileNumber({ currentPhone, onDone }) {
   const [step, setStep] = useState('form')
   const [newPhone, setNewPhone] = useState('')
   const [error, setError] = useState(null)
-  const [cooldownMs, setCooldownMs] = useState(30000)
-  const [devCode, setDevCode] = useState(undefined)
+  const [sending, setSending] = useState(false)
+  const [sdkReady, setSdkReady] = useState(false)
+  const [sdkError, setSdkError] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    initMsg91Widget()
+      .then(() => {
+        if (active) {
+          setSdkReady(true)
+          setSdkError(null)
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setSdkReady(false)
+          setSdkError(err.message)
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   function handleRequest(e) {
     e.preventDefault()
+    if (sending || !sdkReady) return
     if (!/^\d{10}$/.test(newPhone)) {
       setError('Enter a valid 10-digit mobile number')
       return
     }
     setError(null)
-    customerAuthService
-      .changeMobileRequest(newPhone)
-      .then((result) => {
-        setCooldownMs(result.cooldownMs)
-        setDevCode(result.devCode)
-        setStep('otp')
-      })
+    setSending(true)
+    sendWidgetOtp(newPhone)
+      .then(() => setStep('otp'))
       .catch((err) => setError(err.message))
+      .finally(() => setSending(false))
   }
 
   if (step === 'otp') {
     return (
       <OtpStep
         phone={newPhone}
-        resendCooldownMs={cooldownMs}
-        devCode={devCode}
-        onVerify={(code) => customerAuthService.changeMobileVerify(newPhone, code).then((r) => onDone(r.customer))}
-        onResend={() => customerAuthService.changeMobileRequest(newPhone)}
+        otpLength={sdkReady ? getWidgetOtpLength() : 4}
+        resendCooldownMs={30000}
+        onVerify={(code) =>
+          verifyWidgetOtp(code)
+            .then((accessToken) => customerAuthService.changeMobileMsg91(accessToken))
+            .then((r) => onDone(r.customer))
+        }
+        onResend={() => retryWidgetOtp()}
         onChangeNumber={() => setStep('form')}
       />
     )
@@ -60,9 +84,10 @@ function ChangeMobileNumber({ currentPhone, onDone }) {
           onChange={(e) => setNewPhone(e.target.value.replace(/\D/g, ''))}
         />
       </label>
-      {error && <span className="field-error">{error}</span>}
-      <button className="button dark" type="submit">
-        Send verification code
+      <div id="msg91-captcha-container" />
+      {(error || sdkError) && <span className="field-error">{error || sdkError}</span>}
+      <button className="button dark" type="submit" disabled={!sdkReady || sending}>
+        {sending ? 'Sending…' : !sdkReady && !sdkError ? 'Loading…' : 'Send verification code'}
       </button>
     </form>
   )
