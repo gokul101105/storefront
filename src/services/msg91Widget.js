@@ -221,7 +221,7 @@ export async function retryWidgetOtp() {
   }
   return invokeSdkMethod(
     'retryOtp',
-    (onSuccess, onFailure) => window.retryOtp(null, onSuccess, onFailure),
+    (onSuccess, onFailure) => window.retryOtp('11', onSuccess, onFailure),
     'Could not resend OTP. Please try again.'
   )
 }
