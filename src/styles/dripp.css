@@ -211,6 +211,11 @@ small {
   background: none;
 }
 
+.text-link:disabled {
+  background: transparent !important;
+  border-color: currentColor !important;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -5724,6 +5729,17 @@ th {
   gap: 8px;
   justify-content: space-between;
   font-size: 0.85rem;
+}
+
+.otp-countdown {
+  color: var(--color-muted);
+  display: block;
+  font-size: 0.82rem;
+}
+
+.auth-retry-link {
+  align-self: flex-start;
+  justify-self: start;
 }
 
 .auth-masked-phone {

@@ -1,31 +1,40 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
+import { MAX_APP_COOLDOWN_MS } from '../../services/msg91Widget'
+import { clampAppCooldownMs, classifyOtpCooldownError, formatCooldownMessage } from '../../utils/otpCooldown'
+import { useOtpCooldown } from '../../hooks/useOtpCooldown'
 
 function maskPhone(phone) {
   const digits = phone.replace(/\D/g, '')
   return digits.length >= 4 ? '+91 •••••' + digits.slice(-4) : phone
 }
 
-export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, resendCooldownMs = 30000, devCode, otpLength = 4 }) {
+export default function OtpStep({
+  phone,
+  onVerify,
+  onResend,
+  onChangeNumber,
+  resendCooldownMs = MAX_APP_COOLDOWN_MS,
+  devCode,
+  otpLength = 4,
+}) {
+  const effectiveCooldownMs = clampAppCooldownMs(resendCooldownMs)
   const [digits, setDigits] = useState(() => Array(otpLength).fill(''))
   const [error, setError] = useState(null)
   const [verifying, setVerifying] = useState(false)
   const [resending, setResending] = useState(false)
-  const [resendRemainingMs, setResendRemainingMs] = useState(resendCooldownMs)
+  const [resendRemainingMs, setResendRemainingMs] = useOtpCooldown(effectiveCooldownMs)
   const [resendDevCode, setResendDevCode] = useState(undefined)
   const currentDevCode = resendDevCode ?? devCode
   const inputRefs = useRef([])
+  const verifyingRef = useRef(false)
+  const resendingRef = useRef(false)
 
   useEffect(() => {
     inputRefs.current[0]?.focus()
   }, [])
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setResendRemainingMs((ms) => Math.max(0, ms - 1000))
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
+  const resendSeconds = Math.ceil(resendRemainingMs / 1000)
 
   function setDigitAt(index, value) {
     setDigits((prev) => {
@@ -38,11 +47,13 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
   function handleChange(index, value) {
     const digit = value.replace(/\D/g, '').slice(-1)
     setDigitAt(index, digit)
+    if (error) setError(null)
     if (digit && index < otpLength - 1) inputRefs.current[index + 1]?.focus()
   }
 
   function handleKeyDown(index, e) {
     if (e.key === 'Backspace' && !digits[index] && index > 0) {
+      if (error) setError(null)
       inputRefs.current[index - 1]?.focus()
     }
   }
@@ -51,36 +62,51 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
     const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, otpLength)
     if (!pasted) return
     e.preventDefault()
+    if (error) setError(null)
     setDigits(Array.from({ length: otpLength }, (_, i) => pasted[i] ?? ''))
     inputRefs.current[Math.min(pasted.length, otpLength - 1)]?.focus()
   }
 
   function submit(e) {
     e.preventDefault()
-    if (verifying) return
+    if (verifyingRef.current || resendingRef.current) return
     const code = digits.join('')
     if (code.length !== otpLength) {
       setError(`Enter the ${otpLength}-digit code`)
       return
     }
     setError(null)
+    verifyingRef.current = true
     setVerifying(true)
     onVerify(code)
       .catch((err) => setError(err.message))
-      .finally(() => setVerifying(false))
+      .finally(() => {
+        verifyingRef.current = false
+        setVerifying(false)
+      })
   }
 
   function handleResend() {
-    if (resending || verifying) return
+    if (resendingRef.current || verifyingRef.current || resendSeconds > 0) return
     setError(null)
+    resendingRef.current = true
     setResending(true)
     onResend()
       .then((result) => {
-        setResendRemainingMs(resendCooldownMs)
+        setResendRemainingMs(clampAppCooldownMs(result?.cooldownMs ?? effectiveCooldownMs))
         setResendDevCode(result?.devCode)
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setResending(false))
+      .catch((err) => {
+        const { nextCooldownMs, errorMessage } = classifyOtpCooldownError(err)
+        setError(errorMessage)
+        if (nextCooldownMs !== null) {
+          setResendRemainingMs(nextCooldownMs)
+        }
+      })
+      .finally(() => {
+        resendingRef.current = false
+        setResending(false)
+      })
   }
 
   return (
@@ -132,14 +158,20 @@ export default function OtpStep({ phone, onVerify, onResend, onChangeNumber, res
             'Verify & Continue'
           )}
         </button>
+        {resendSeconds > 0 && (
+          <small className="otp-countdown" role="status">
+            {formatCooldownMessage(resendRemainingMs)}
+          </small>
+        )}
         <div className="otp-resend">
-          {resendRemainingMs > 0 ? (
-            <small>Resend code in {Math.ceil(resendRemainingMs / 1000)}s</small>
-          ) : (
-            <button type="button" className="text-link" onClick={handleResend} disabled={resending || verifying}>
-              {resending ? 'Resending…' : 'Resend code'}
-            </button>
-          )}
+          <button
+            type="button"
+            className="text-link"
+            onClick={handleResend}
+            disabled={resendSeconds > 0 || resending || verifying}
+          >
+            {resending ? 'Resending…' : 'Resend code'}
+          </button>
           <button type="button" className="text-link" onClick={onChangeNumber}>
             Change mobile number
           </button>

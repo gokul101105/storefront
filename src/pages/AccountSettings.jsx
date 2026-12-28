@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AccountSidebar from '../components/account/AccountSidebar'
 import OtpStep from '../components/auth/OtpStep'
@@ -6,49 +6,91 @@ import GoogleButton from '../components/auth/GoogleButton'
 import { useAuthStore } from '../store/authStore'
 import { useToastStore } from '../store/toastStore'
 import * as customerAuthService from '../services/customerAuthService'
-import { getWidgetOtpLength, initMsg91Widget, retryWidgetOtp, sendWidgetOtp, verifyWidgetOtp } from '../services/msg91Widget'
+import {
+  getWidgetOtpLength,
+  initMsg91Widget,
+  MAX_APP_COOLDOWN_MS,
+  retryWidgetOtp,
+  sendWidgetOtp,
+  subscribeCaptchaVerification,
+  verifyWidgetOtp,
+} from '../services/msg91Widget'
+import { classifyOtpCooldownError, formatCooldownMessage } from '../utils/otpCooldown'
+import { useOtpCooldown } from '../hooks/useOtpCooldown'
 
 function ChangeMobileNumber({ currentPhone, onDone }) {
   const [step, setStep] = useState('form')
   const [newPhone, setNewPhone] = useState('')
   const [error, setError] = useState(null)
   const [sending, setSending] = useState(false)
+  const [cooldownMs, setCooldownMs] = useOtpCooldown(0)
   const [sdkReady, setSdkReady] = useState(false)
   const [sdkError, setSdkError] = useState(null)
+  const mountedRef = useRef(true)
+  const sendingRef = useRef(false)
 
-  useEffect(() => {
-    let active = true
-    initMsg91Widget()
+  const loadWidget = useCallback((isActive) => {
+    return initMsg91Widget()
       .then(() => {
-        if (active) {
+        if (isActive()) {
           setSdkReady(true)
           setSdkError(null)
         }
       })
       .catch((err) => {
-        if (active) {
+        if (isActive()) {
           setSdkReady(false)
           setSdkError(err.message)
         }
       })
+  }, [])
+
+  useEffect(() => {
+    mountedRef.current = true
+    let active = true
+    if (step === 'form') {
+      void loadWidget(() => active)
+    }
     return () => {
       active = false
+      mountedRef.current = false
     }
-  }, [])
+  }, [loadWidget, step])
+
+  useEffect(() => {
+    if (step !== 'form' || !sdkReady) return undefined
+    return subscribeCaptchaVerification(() => setError(null))
+  }, [step, sdkReady])
+
+  const cooldownSeconds = Math.ceil(cooldownMs / 1000)
+
+  const retryInit = useCallback(() => {
+    setError(null)
+    setSdkError(null)
+    void loadWidget(() => mountedRef.current)
+  }, [loadWidget])
 
   function handleRequest(e) {
     e.preventDefault()
-    if (sending || !sdkReady) return
+    if (sendingRef.current || !sdkReady || cooldownSeconds > 0) return
     if (!/^\d{10}$/.test(newPhone)) {
       setError('Enter a valid 10-digit mobile number')
       return
     }
     setError(null)
+    sendingRef.current = true
     setSending(true)
     sendWidgetOtp(newPhone)
       .then(() => setStep('otp'))
-      .catch((err) => setError(err.message))
-      .finally(() => setSending(false))
+      .catch((err) => {
+        const { nextCooldownMs, errorMessage } = classifyOtpCooldownError(err)
+        if (nextCooldownMs !== null) setCooldownMs(nextCooldownMs)
+        setError(errorMessage)
+      })
+      .finally(() => {
+        sendingRef.current = false
+        setSending(false)
+      })
   }
 
   if (step === 'otp') {
@@ -56,7 +98,7 @@ function ChangeMobileNumber({ currentPhone, onDone }) {
       <OtpStep
         phone={newPhone}
         otpLength={sdkReady ? getWidgetOtpLength() : 4}
-        resendCooldownMs={30000}
+        resendCooldownMs={MAX_APP_COOLDOWN_MS}
         onVerify={(code) =>
           verifyWidgetOtp(code)
             .then((accessToken) => customerAuthService.changeMobileMsg91(accessToken))
@@ -70,23 +112,45 @@ function ChangeMobileNumber({ currentPhone, onDone }) {
 
   return (
     <form className="profile-form" onSubmit={handleRequest}>
+      {currentPhone && (
+        <label>
+          Current mobile number
+          <input type="tel" className="profile-readonly" value={currentPhone} disabled />
+        </label>
+      )}
       <label>
-        Current mobile number
-        <input type="tel" className="profile-readonly" value={currentPhone} disabled />
-      </label>
-      <label>
-        New mobile number
+        {currentPhone ? 'New mobile number' : 'Mobile number'}
         <input
           type="tel"
           inputMode="numeric"
           maxLength={10}
           value={newPhone}
-          onChange={(e) => setNewPhone(e.target.value.replace(/\D/g, ''))}
+          onChange={(e) => {
+            setNewPhone(e.target.value.replace(/\D/g, ''))
+            if (error) setError(null)
+          }}
         />
       </label>
       <div id="msg91-captcha-container" />
-      {(error || sdkError) && <span className="field-error">{error || sdkError}</span>}
-      <button className="button dark" type="submit" disabled={!sdkReady || sending}>
+      {cooldownSeconds > 0 ? (
+        <span className="field-error" role="status">
+          {formatCooldownMessage(cooldownMs)}
+        </span>
+      ) : (
+        (error || sdkError) && (
+          <>
+            <span className="field-error" role="alert">
+              {error || sdkError}
+            </span>
+            {!error && sdkError && (
+              <button type="button" className="text-link auth-retry-link" onClick={retryInit}>
+                Try again
+              </button>
+            )}
+          </>
+        )
+      )}
+      <button className="button dark" type="submit" disabled={!sdkReady || sending || cooldownSeconds > 0}>
         {sending ? 'Sending…' : !sdkReady && !sdkError ? 'Loading…' : 'Send verification code'}
       </button>
     </form>
