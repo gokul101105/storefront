@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PhoneStep from './PhoneStep'
 import OtpStep from './OtpStep'
@@ -11,7 +11,14 @@ import { safeReturnPath } from '../../utils/safeReturnPath'
 import { mergeGuestCartIntoCustomerCart } from '../../utils/mergeCart'
 import { getCustomerCart, replaceCustomerCart } from '../../services/customerCartService'
 import * as customerAuthService from '../../services/customerAuthService'
-import { getWidgetOtpLength, initMsg91Widget, retryWidgetOtp, sendWidgetOtp, verifyWidgetOtp } from '../../services/msg91Widget'
+import {
+  getWidgetOtpLength,
+  initMsg91Widget,
+  MAX_APP_COOLDOWN_MS,
+  retryWidgetOtp,
+  sendWidgetOtp,
+  verifyWidgetOtp,
+} from '../../services/msg91Widget'
 
 async function mergeCartAfterLogin() {
   try {
@@ -28,33 +35,47 @@ async function mergeCartAfterLogin() {
 export default function LoginFlow({ returnTo }) {
   const [step, setStep] = useState('phone')
   const [phone, setPhone] = useState('')
-  const [cooldownMs, setCooldownMs] = useState(30000)
+  const [cooldownMs, setCooldownMs] = useState(MAX_APP_COOLDOWN_MS)
   const [devCode, setDevCode] = useState(undefined)
   const [verificationTicket, setVerificationTicket] = useState(null)
   const [sdkReady, setSdkReady] = useState(false)
   const [sdkError, setSdkError] = useState(null)
+  const mountedRef = useRef(true)
   const navigate = useNavigate()
   const setCustomer = useAuthStore((s) => s.setCustomer)
 
-  useEffect(() => {
-    let active = true
-    initMsg91Widget()
+  const loadWidget = useCallback((isActive) => {
+    return initMsg91Widget()
       .then(() => {
-        if (active) {
+        if (isActive()) {
           setSdkReady(true)
           setSdkError(null)
         }
       })
       .catch((err) => {
-        if (active) {
+        if (isActive()) {
           setSdkReady(false)
           setSdkError(err.message)
         }
       })
+  }, [])
+
+  useEffect(() => {
+    mountedRef.current = true
+    let active = true
+    if (step === 'phone') {
+      void loadWidget(() => active)
+    }
     return () => {
       active = false
+      mountedRef.current = false
     }
-  }, [])
+  }, [loadWidget, step])
+
+  const retryInit = useCallback(() => {
+    setSdkError(null)
+    void loadWidget(() => mountedRef.current)
+  }, [loadWidget])
 
   const finish = useCallback(
     async (customer) => {
@@ -68,7 +89,7 @@ export default function LoginFlow({ returnTo }) {
   async function handlePhoneSubmit(enteredPhone) {
     await sendWidgetOtp(enteredPhone)
     setPhone(enteredPhone)
-    setCooldownMs(30000)
+    setCooldownMs(MAX_APP_COOLDOWN_MS)
     setDevCode(undefined)
     setStep('otp')
   }
@@ -130,6 +151,7 @@ export default function LoginFlow({ returnTo }) {
       icon
       ready={sdkReady}
       initError={sdkError}
+      onRetryInit={retryInit}
       otpLength={otpLength}
       onSubmit={handlePhoneSubmit}
       onGoogle={showGoogle ? <GoogleButton onCredential={handleGoogleCredential} /> : undefined}
