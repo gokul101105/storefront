@@ -145,7 +145,9 @@ export default function Checkout() {
       address: selectedAddress.line1,
       city: selectedAddress.city,
       discount,
-      items: lines.map(({ item, product }) => ({ productId: product.id, size: item.size, qty: item.qty })),
+      items: lines.map(({ item }) => item.kind === 'custom'
+        ? { kind: 'custom', customRequestId: item.customRequestId }
+        : { productId: item.productId, size: item.size, qty: item.qty }),
     })
       .then((order) => {
         clearCart()

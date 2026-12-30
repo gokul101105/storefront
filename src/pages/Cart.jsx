@@ -75,7 +75,7 @@ export default function Cart() {
         <div>
           {lines.map(({ item, product }) => (
             <CartItem
-              key={`${item.productId}-${item.size}`}
+              key={`${item.kind === 'custom' ? item.customRequestId : item.productId}-${item.size}`}
               item={item}
               product={product}
               onQtyChange={updateQty}

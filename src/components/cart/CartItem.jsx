@@ -18,18 +18,22 @@ export default function CartItem({ item, product, onQtyChange, onRemove }) {
   const hasMrp = product.mrp > product.price
   const stock = product.stock[item.size] ?? 0
   const lowStock = stock > 0 && item.qty >= stock
+  const custom = item.kind === 'custom'
+  const image = custom ? (item.images?.[0]?.url || product.imageUrl) : cartItemImage(product)
 
   return (
     <div className="cart-item">
-      <Link to={`/products/${product.slug}`} aria-label={product.name} className="cart-item-photo">
-        <ImageWithFallback src={cartItemImage(product)} alt={product.name} width="280" height="210" />
-      </Link>
-      <div className="cart-item-info">
-        <Link to={`/products/${product.slug}`}>
-          <strong>{product.name}</strong>
+      {custom ? (
+        <div className="cart-item-photo"><ImageWithFallback src={image} alt={product.name} width="280" height="210" /></div>
+      ) : (
+        <Link to={`/products/${product.slug}`} aria-label={product.name} className="cart-item-photo">
+          <ImageWithFallback src={image} alt={product.name} width="280" height="210" />
         </Link>
+      )}
+      <div className="cart-item-info">
+        {custom ? <strong>{product.name}</strong> : <Link to={`/products/${product.slug}`}><strong>{product.name}</strong></Link>}
         <p className="cart-item-meta">
-          {product.color} · Size {item.size}
+          {custom ? `${item.categoryName || item.category} · ${item.color} · ` : `${product.color} · `}Size {item.size}
         </p>
         <p className="cart-item-unit-price">
           {formatPrice(product.price)}
@@ -38,18 +42,18 @@ export default function CartItem({ item, product, onQtyChange, onRemove }) {
         <QuantityStepper
           value={item.qty}
           min={1}
-          max={stock || 1}
-          onChange={(qty) => onQtyChange(item.productId, item.size, qty)}
+          max={custom ? 20 : (stock || 1)}
+          onChange={(qty) => onQtyChange(custom ? item.customRequestId : item.productId, item.size, qty)}
           itemName={product.name}
         />
-        {lowStock && <small className="cart-item-stock-note">Only {stock} left in stock</small>}
+        {!custom && lowStock && <small className="cart-item-stock-note">Only {stock} left in stock</small>}
       </div>
       <div className="cart-line-end">
         <span className="cart-line-total">{formatPrice(lineTotal)}</span>
         <button
           type="button"
           className="cart-remove"
-          onClick={() => onRemove(item.productId, item.size)}
+          onClick={() => onRemove(custom ? item.customRequestId : item.productId, item.size)}
         >
           <Trash2 size={14} aria-hidden="true" /> Remove
         </button>

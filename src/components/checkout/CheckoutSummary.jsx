@@ -10,7 +10,7 @@ export default function CheckoutSummary({ lines, subtotal, discount, shipping, t
           <span>
             {product.name}
             <small>
-              Size {item.size} · Qty {item.qty}
+              {item.kind === 'custom' ? `${item.color} · ` : ''}Size {item.size} · Qty {item.qty}
             </small>
           </span>
           <span>{formatPrice(product.price * item.qty)}</span>
