@@ -10,9 +10,9 @@ export default function CouponBox() {
   const applyCoupon = useCartStore((s) => s.applyCoupon)
   const removeCoupon = useCartStore((s) => s.removeCoupon)
 
-  function handleApply(event) {
+  async function handleApply(event) {
     event.preventDefault()
-    const coupon = validateCoupon(code)
+    const coupon = await validateCoupon(code)
     if (!coupon) {
       setError('That coupon code is not valid.')
       return

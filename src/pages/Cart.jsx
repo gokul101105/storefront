@@ -11,14 +11,17 @@ import CartItem from '../components/cart/CartItem'
 import CouponBox from '../components/cart/CouponBox'
 import PriceSummary from '../components/cart/PriceSummary'
 import EmptyState from '../components/shared/EmptyState'
+import { DEFAULT_STORE_SETTINGS, getStoreSettings } from '../services/storeSettingsService'
 
 export default function Cart() {
   const items = useCartStore((s) => s.items)
   const couponCode = useCartStore((s) => s.couponCode)
+  const coupon = useCartStore((s) => s.coupon)
   const updateQty = useCartStore((s) => s.updateQty)
   const removeItem = useCartStore((s) => s.removeItem)
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   const [products, setProducts] = useState(null)
+  const [storeSettings, setStoreSettings] = useState(DEFAULT_STORE_SETTINGS)
 
   useEffect(() => {
     let current = true
@@ -34,16 +37,20 @@ export default function Cart() {
     }
   }, [])
 
+  useEffect(() => {
+    getStoreSettings().then(setStoreSettings).catch(() => {})
+  }, [])
+
   // Remove saved items whose product is no longer available
   useEffect(() => {
     if (!products?.length) return
-    const shown = getCartTotals(items, couponCode, products).lines.map((line) => line.item)
+    const shown = getCartTotals(items, couponCode, products, coupon, storeSettings).lines.map((line) => line.item)
     if (shown.length !== items.length) useCartStore.setState({ items: shown })
-  }, [items, couponCode, products])
+  }, [items, couponCode, coupon, products, storeSettings])
 
   if (products === null) return null
 
-  const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode, products)
+  const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode, products, coupon, storeSettings)
 
   if (lines.length === 0) {
     return (

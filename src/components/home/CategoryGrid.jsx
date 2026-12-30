@@ -8,7 +8,8 @@ import { useDragCarousel } from '../../lib/useDragCarousel'
 const categoryKey = (category) => category.id ?? category._id
 
 export default function CategoryGrid({ categories }) {
-  const { trackRef, onPointerDown, onPointerMove, onPointerEnd, onClickCapture } = useDragCarousel(categories?.length ?? 0)
+  const shouldCarousel = (categories?.length ?? 0) > 5
+  const { trackRef, onPointerDown, onPointerMove, onPointerEnd, onClickCapture } = useDragCarousel(shouldCarousel ? categories.length : 0)
 
   return (
     <section className="wrap section" id="categories">
@@ -43,8 +44,8 @@ export default function CategoryGrid({ categories }) {
               already loaded and ready the instant autoplay reaches it) but is
               hidden from screen readers and keyboard tabbing — it's the same 10
               categories, not 20. */}
-          {[...categories, ...categories].map((category, i) => {
-            const duplicate = i >= categories.length
+          {(shouldCarousel ? [...categories, ...categories] : categories).map((category, i) => {
+            const duplicate = shouldCarousel && i >= categories.length
             return (
               <Link
                 className="category"

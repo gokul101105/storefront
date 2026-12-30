@@ -6,6 +6,7 @@ export const useCartStore = create(
     (set, get) => ({
       items: [], // regular: { productId, size, qty }; custom: { kind, customRequestId, size, qty, ... }
       couponCode: null,
+      coupon: null,
 
       addItem: (productId, size, qty = 1) => {
         const items = [...get().items]
@@ -38,8 +39,8 @@ export const useCartStore = create(
         })
       },
 
-      applyCoupon: (code) => set({ couponCode: code }),
-      removeCoupon: () => set({ couponCode: null }),
+      applyCoupon: (code, coupon) => set({ couponCode: code, coupon }),
+      removeCoupon: () => set({ couponCode: null, coupon: null }),
       clearCart: () => set({ items: [], couponCode: null }),
     }),
     { name: 'dripp_cart' },
