@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware'
 export const useCartStore = create(
   persist(
     (set, get) => ({
-      items: [], // { productId, size, qty }
+      items: [], // regular: { productId, size, qty }; custom: { kind, customRequestId, size, qty, ... }
       couponCode: null,
 
       addItem: (productId, size, qty = 1) => {
@@ -18,17 +18,23 @@ export const useCartStore = create(
         set({ items })
       },
 
+      addCustomItem: (item) => set({ items: [...get().items, { ...item, kind: 'custom' }] }),
+
       updateQty: (productId, size, qty) => {
         set({
           items: get().items.map((i) =>
-            i.productId === productId && i.size === size ? { ...i, qty } : i,
+            (i.kind === 'custom'
+              ? i.customRequestId === productId && i.size === size
+              : i.productId === productId && i.size === size) ? { ...i, qty } : i,
           ),
         })
       },
 
       removeItem: (productId, size) => {
         set({
-          items: get().items.filter((i) => !(i.productId === productId && i.size === size)),
+          items: get().items.filter((i) => !((i.kind === 'custom'
+            ? i.customRequestId === productId
+            : i.productId === productId) && i.size === size)),
         })
       },
 

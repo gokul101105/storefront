@@ -35,6 +35,15 @@ export function verifyTrackingOtp(orderId, phone, code) {
   }).then(parseOrThrow)
 }
 
+export function verifyTrackingMsg91(orderId, accessToken) {
+  return fetch(`${BASE}/verify-msg91`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orderId, accessToken }),
+  }).then(parseOrThrow)
+}
+
 export function getTrackingOrder(orderId, token) {
   return fetch(`${BASE}/${encodeURIComponent(orderId)}`, {
     credentials: 'include',

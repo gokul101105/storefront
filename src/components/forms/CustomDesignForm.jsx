@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { getCategories } from '../../services/categoryService'
-import { submitCustomDesign } from '../../services/customDesignService'
+import { createCustomDesignDraft } from '../../services/customDesignService'
+import { useCartStore } from '../../store/cartStore'
 import { getCustomizationOptions } from '../../services/customizationOptionService'
 import { MAX_SIDES, validateArtworkFile } from '../../lib/artworkUpload'
 import GarmentPreviewStudio from '../custom/GarmentPreviewStudio'
@@ -25,13 +27,11 @@ let nextSideId = 1
 
 export default function CustomDesignForm() {
   const allCategories = getCategories()
+  const navigate = useNavigate()
+  const addCustomItem = useCartStore((s) => s.addCustomItem)
   const [options, setOptions] = useState(null)
   const [optionsError, setOptionsError] = useState(null)
   const [retryToken, setRetryToken] = useState(0)
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [address, setAddress] = useState('')
-  const [city, setCity] = useState('')
   const [sides, setSides] = useState(INITIAL_SIDES)
   const [category, setCategory] = useState('')
   const [size, setSize] = useState('')
@@ -137,14 +137,6 @@ export default function CustomDesignForm() {
       setSubmitError('Select a size.')
       return
     }
-    if (!name || !phone) {
-      setSubmitError('Enter your name and phone number.')
-      return
-    }
-    if (!address || !city) {
-      setSubmitError('Enter your delivery address and city.')
-      return
-    }
     if (!totalFiles) {
       setSubmitError('Upload at least one design to continue.')
       return
@@ -153,10 +145,6 @@ export default function CustomDesignForm() {
     setSubmitting(true)
 
     const formData = new FormData()
-    formData.append('name', name)
-    formData.append('phone', phone)
-    formData.append('address', address)
-    formData.append('city', city)
     formData.append('category', category)
     formData.append('size', size)
     formData.append('color', color)
@@ -167,8 +155,11 @@ export default function CustomDesignForm() {
       s.files.forEach((f) => formData.append(`design_${s.key}`, f.file))
     })
 
-    submitCustomDesign(formData)
-      .then(() => setSubmitted(true))
+    createCustomDesignDraft(formData)
+      .then((draft) => {
+        addCustomItem(draft)
+        navigate('/cart')
+      })
       .catch((err) => setSubmitError(err.message))
       .finally(() => setSubmitting(false))
   }
@@ -233,7 +224,14 @@ export default function CustomDesignForm() {
   // catalogue record — fall back to its stored categoryName with no image.
   const categories = options
     .filter((r) => r.enabled)
-    .map((r) => allCategories.find((c) => c.slug === r.categorySlug) ?? { slug: r.categorySlug, name: r.categoryName })
+    .map((r) => {
+      const catalogueCategory = allCategories.find((c) => c.slug === r.categorySlug)
+      return {
+        ...(catalogueCategory ?? { slug: r.categorySlug, name: r.categoryName }),
+        name: catalogueCategory?.name ?? r.categoryName,
+        imageUrl: r.imageUrl || catalogueCategory?.imageUrl || '',
+      }
+    })
 
   if (!categories.length) {
     return (
@@ -315,56 +313,6 @@ export default function CustomDesignForm() {
               onChange={(e) => setPlacement(e.target.value)}
             />
           </label>
-        </section>
-
-        <section className="custom-section">
-          <header className="custom-section-head">
-            <span className="custom-section-number">05</span>
-            <h2>Your Contact Details</h2>
-          </header>
-          <div className="form-grid">
-            <label>
-              Name
-              <input
-                type="text"
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Phone
-              <input
-                type="tel"
-                autoComplete="tel"
-                inputMode="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                required
-              />
-            </label>
-            <label className="full">
-              Delivery address
-              <input
-                type="text"
-                autoComplete="street-address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                required
-              />
-            </label>
-            <label>
-              City
-              <input
-                type="text"
-                autoComplete="address-level2"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                required
-              />
-            </label>
-          </div>
         </section>
 
         <section className="custom-section">

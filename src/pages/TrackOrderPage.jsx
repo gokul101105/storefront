@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Check, Clock, CreditCard, MapPin, MessageCircle, Printer, RotateCcw, Search, XCircle } from 'lucide-react'
 import OtpStep from '../components/auth/OtpStep'
@@ -11,9 +11,16 @@ import { whatsappLink } from '../config/support'
 import {
   cancelTrackingOrder,
   getTrackingOrder,
-  requestTrackingOtp,
-  verifyTrackingOtp,
+  verifyTrackingMsg91,
 } from '../services/orderTrackingService'
+import {
+  getWidgetOtpLength,
+  initMsg91Widget,
+  MAX_APP_COOLDOWN_MS,
+  retryWidgetOtp,
+  sendWidgetOtp,
+  verifyWidgetOtp,
+} from '../services/msg91Widget'
 
 // Public, guest-reachable order lookup. Three states: lookup (order id +
 // phone) -> otp -> result. A logged-in customer who owns the order skips
@@ -28,14 +35,36 @@ export default function TrackOrderPage() {
   const [orderId, setOrderId] = useState(prefilledOrderId)
   const [phone, setPhone] = useState('')
   const [token, setToken] = useState(null)
-  const [cooldownMs, setCooldownMs] = useState(15000)
-  const [devCode, setDevCode] = useState(undefined)
+  const [cooldownMs, setCooldownMs] = useState(MAX_APP_COOLDOWN_MS)
+  const [sdkReady, setSdkReady] = useState(false)
+  const [sdkError, setSdkError] = useState(null)
+  const [lastUpdatedAt, setLastUpdatedAt] = useState(null)
+  const [refreshError, setRefreshError] = useState(null)
+  const [refreshing, setRefreshing] = useState(false)
   const [order, setOrder] = useState(null)
   const [lookupError, setLookupError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [confirmingCancel, setConfirmingCancel] = useState(false)
   const [cancelBusy, setCancelBusy] = useState(false)
   const [cancelError, setCancelError] = useState(null)
+
+  const loadWidget = useCallback(() => {
+    return initMsg91Widget()
+      .then(() => {
+        setSdkReady(true)
+        setSdkError(null)
+      })
+      .catch((error) => {
+        setSdkReady(false)
+        setSdkError(error.message)
+      })
+  }, [])
+
+  useEffect(() => {
+    if (step !== 'lookup') return undefined
+    void loadWidget()
+    return undefined
+  }, [loadWidget, step])
 
   useEffect(() => {
     if (!checkingSession) return
@@ -57,6 +86,43 @@ export default function TrackOrderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const refreshOrder = useCallback(async () => {
+    if (!order || refreshing) return
+    setRefreshing(true)
+    try {
+      const updated = await getTrackingOrder(order.orderId, token)
+      setOrder(updated)
+      setLastUpdatedAt(new Date())
+      setRefreshError(null)
+    } catch (error) {
+      setRefreshError(error.message)
+    } finally {
+      setRefreshing(false)
+    }
+  }, [order, refreshing, token])
+
+  useEffect(() => {
+    if (step !== 'result' || !order || (order.status === 'DELIVERED' && !order.tracking.cancelled) || order.tracking.cancelled) {
+      return undefined
+    }
+
+    let active = true
+    const refresh = async () => {
+      if (!active || document.visibilityState === 'hidden') return
+      await refreshOrder()
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    const interval = window.setInterval(() => void refresh(), 15000)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [order, refreshOrder, step])
+
   function handleLookupSubmit(e) {
     e.preventDefault()
     if (submitting) return
@@ -66,10 +132,9 @@ export default function TrackOrderPage() {
     }
     setLookupError(null)
     setSubmitting(true)
-    requestTrackingOtp(orderId.trim(), phone)
-      .then((result) => {
-        setCooldownMs(result.cooldownMs)
-        setDevCode(result.devCode)
+    sendWidgetOtp(phone)
+      .then(() => {
+        setCooldownMs(MAX_APP_COOLDOWN_MS)
         setStep('otp')
       })
       .catch((err) => setLookupError(err.message))
@@ -77,12 +142,15 @@ export default function TrackOrderPage() {
   }
 
   function handleOtpVerify(code) {
-    return verifyTrackingOtp(orderId.trim(), phone, code).then((result) =>
+    return verifyWidgetOtp(code).then((accessToken) =>
+      verifyTrackingMsg91(orderId.trim(), accessToken).then((result) =>
       getTrackingOrder(orderId.trim(), result.token).then((fetched) => {
         setToken(result.token)
         setOrder(fetched)
+        setLastUpdatedAt(new Date())
         setStep('result')
       }),
+      ),
     )
   }
 
@@ -123,7 +191,7 @@ export default function TrackOrderPage() {
               </label>
               <label htmlFor="track-order-phone">
                 Mobile number
-                <div className="phone-field">
+              <div className="phone-field">
                   <span className="phone-field-code" aria-hidden="true">
                     🇮🇳 +91
                   </span>
@@ -139,22 +207,33 @@ export default function TrackOrderPage() {
                   />
                 </div>
               </label>
+              <div id="msg91-captcha-container" />
               {lookupError && (
                 <span className="field-error" role="alert">
                   {lookupError}
                 </span>
               )}
-              <button className="button dark" type="submit" disabled={submitting}>
+              <button className="button dark" type="submit" disabled={submitting || !sdkReady}>
                 {submitting ? (
                   <>
                     <span className="auth-spinner" aria-hidden="true" /> Sending…
                   </>
+                ) : !sdkReady && !sdkError ? (
+                  'Loading…'
                 ) : (
                   <>
                     <Search size={16} aria-hidden="true" /> Verify & Track Order
                   </>
                 )}
               </button>
+              {sdkError && (
+                <>
+                  <span className="field-error" role="alert">{sdkError}</span>
+                  <button type="button" className="text-link" onClick={() => { setSdkError(null); void loadWidget() }}>
+                    Try again
+                  </button>
+                </>
+              )}
             </form>
             <p className="feature-note track-order-help">
               Need help finding your order?{' '}
@@ -180,10 +259,10 @@ export default function TrackOrderPage() {
         <div className="auth-card">
           <OtpStep
             phone={phone}
+            otpLength={sdkReady ? getWidgetOtpLength() : 4}
             resendCooldownMs={cooldownMs}
-            devCode={devCode}
             onVerify={handleOtpVerify}
-            onResend={() => requestTrackingOtp(orderId.trim(), phone)}
+            onResend={() => retryWidgetOtp().then(() => ({ cooldownMs: MAX_APP_COOLDOWN_MS }))}
             onChangeNumber={() => setStep('lookup')}
           />
         </div>
@@ -211,6 +290,16 @@ export default function TrackOrderPage() {
         {!waCancelled && order.estimatedDeliveryAt && (
           <p className="order-status-message">Estimated delivery: {formatDate(order.estimatedDeliveryAt)}</p>
         )}
+        <div className="track-order-refresh-row">
+          <p className="feature-note" role="status">
+            {refreshError ? `Live update failed: ${refreshError}` : lastUpdatedAt ? `Updated ${formatDate(lastUpdatedAt)}` : 'Checking for updates…'}
+          </p>
+          {!waCancelled && order.status !== 'DELIVERED' && (
+            <button className="text-link" type="button" onClick={() => void refreshOrder()} disabled={refreshing}>
+              {refreshing ? 'Refreshing…' : 'Refresh status'}
+            </button>
+          )}
+        </div>
       </section>
 
       <div className="order-detail-grid">
