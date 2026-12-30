@@ -32,8 +32,6 @@ export default function CustomDesignForm() {
   const [options, setOptions] = useState(null)
   const [optionsError, setOptionsError] = useState(null)
   const [retryToken, setRetryToken] = useState(0)
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
   const [sides, setSides] = useState(INITIAL_SIDES)
   const [category, setCategory] = useState('')
   const [size, setSize] = useState('')
@@ -143,16 +141,10 @@ export default function CustomDesignForm() {
       setSubmitError('Upload at least one design to continue.')
       return
     }
-    if (!name.trim() || !phone.trim()) {
-      setSubmitError('Enter your name and phone number to continue.')
-      return
-    }
     setSubmitError(null)
     setSubmitting(true)
 
     const formData = new FormData()
-    formData.append('name', name.trim())
-    formData.append('phone', phone.trim())
     formData.append('category', category)
     formData.append('size', size)
     formData.append('color', color)
@@ -301,24 +293,6 @@ export default function CustomDesignForm() {
           </div>
           <AddSideControl onAdd={addSide} disabled={sides.length >= MAX_SIDES} />
           <ArtworkGuidelines />
-        </section>
-
-        <section className="custom-section">
-          <header className="custom-section-head">
-            <span className="custom-section-number">05</span>
-            <h2>Your Contact Details</h2>
-          </header>
-          <p className="custom-label-hint">We’ll use these details to identify your custom order. Delivery address is collected at checkout.</p>
-          <div className="form-grid">
-            <label>
-              Name
-              <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required />
-            </label>
-            <label>
-              Phone number
-              <input type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-            </label>
-          </div>
         </section>
 
         <section className="custom-section">
