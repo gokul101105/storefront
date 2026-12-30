@@ -2,6 +2,7 @@ import { Handshake, Mail, MessageCircle, AtSign, Clock, Package, Ruler, RotateCc
 import SupportPageLayout from '../components/support/SupportPageLayout'
 import SupportContactCard from '../components/support/SupportContactCard'
 import { supportConfig, whatsappLink, mailtoLink, telLink } from '../config/support'
+import { useStoreSettings } from '../lib/useStoreSettings'
 
 const enquiryTopics = [
   { icon: Package, title: 'Order and delivery enquiries' },
@@ -15,8 +16,11 @@ const enquiryTopics = [
 export default function ContactUsPage() {
   const waLink = whatsappLink('Hi! I’d like some help with The Dripp Store.')
   const bulkWaLink = whatsappLink('Hi! I’d like to enquire about a bulk/custom order.')
-  const emailLink = mailtoLink()
-  const phoneLink = telLink(supportConfig.supportPhone)
+  const storeSettings = useStoreSettings()
+  const supportEmail = storeSettings.email || supportConfig.supportEmail
+  const supportPhone = storeSettings.phone || supportConfig.supportPhone
+  const emailLink = mailtoLink(supportEmail)
+  const phoneLink = telLink(supportPhone)
   const grievancePhoneLink = telLink(supportConfig.grievancePhone)
 
   return (
@@ -70,10 +74,10 @@ export default function ContactUsPage() {
           >
             For detailed enquiries, returns, refunds, collaborations and other assistance, reach out to our customer
             support team.
-            {supportConfig.supportEmail && (
+            {supportEmail && (
               <>
                 <br />
-                <a href={emailLink}>{supportConfig.supportEmail}</a>
+                <a href={emailLink}>{supportEmail}</a>
               </>
             )}
           </SupportContactCard>
@@ -134,10 +138,10 @@ export default function ContactUsPage() {
         <h2>Business &amp; Grievance Information</h2>
         <ul className="support-business-info">
           <li>Legal business name: {supportConfig.legalBusinessName || 'Pending confirmation'}</li>
-          <li>Business address: {supportConfig.businessAddress || 'Pending confirmation'}</li>
+          <li>Business address: {storeSettings.address || supportConfig.businessAddress || 'Pending confirmation'}</li>
           <li>
             Customer support number:{' '}
-            {phoneLink ? <a href={phoneLink}>{supportConfig.supportPhone}</a> : 'Pending confirmation'}
+            {phoneLink ? <a href={phoneLink}>{supportPhone}</a> : 'Pending confirmation'}
           </li>
           <li>Grievance Officer: {supportConfig.grievanceOfficerName || 'Pending confirmation'}</li>
           <li>

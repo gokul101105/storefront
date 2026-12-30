@@ -4,6 +4,7 @@ import Wordmark from '../shared/Wordmark'
 import { useMenuLinks } from '../../lib/useMenuLinks'
 import { useHomeBrandClick } from '../../lib/useHomeBrandClick'
 import { supportConfig, whatsappLink } from '../../config/support'
+import { useStoreSettings } from '../../lib/useStoreSettings'
 
 const COPYRIGHT_YEAR = new Date().getFullYear()
 
@@ -18,6 +19,7 @@ export default function Footer() {
   const shopLinks = useMenuLinks().slice(1)
   const waLink = whatsappLink()
   const onBrandClick = useHomeBrandClick()
+  const storeSettings = useStoreSettings()
 
   return (
     <footer>
@@ -27,7 +29,7 @@ export default function Footer() {
             <Wordmark />
           </Link>
           <p>
-            Printed tees and everyday streetwear.
+            {storeSettings.storeName || 'The Dripp Store'} — printed tees and everyday streetwear.
             <br />
             Made for your individual style.
           </p>
@@ -75,7 +77,7 @@ export default function Footer() {
           )}
         </div>
       </div>
-      <div className="copyright">© {COPYRIGHT_YEAR} The Dripp Store</div>
+      <div className="copyright">© {COPYRIGHT_YEAR} {storeSettings.storeName || 'The Dripp Store'}</div>
     </footer>
   )
 }

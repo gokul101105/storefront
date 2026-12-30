@@ -10,10 +10,12 @@ import AddressCard from '../components/checkout/AddressCard'
 import AddressForm from '../components/checkout/AddressForm'
 import CheckoutSummary from '../components/checkout/CheckoutSummary'
 import DemoPayment from '../components/checkout/DemoPayment'
+import { DEFAULT_STORE_SETTINGS, getStoreSettings } from '../services/storeSettingsService'
 
 export default function Checkout() {
   const items = useCartStore((s) => s.items)
   const couponCode = useCartStore((s) => s.couponCode)
+  const coupon = useCartStore((s) => s.coupon)
   const clearCart = useCartStore((s) => s.clearCart)
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   const phone = useAuthStore((s) => s.phone)
@@ -33,6 +35,7 @@ export default function Checkout() {
   // (Adding a verified phone to the account itself is Account Settings'
   // existing OTP-gated "Add mobile number" flow.)
   const [checkoutPhone, setCheckoutPhone] = useState('')
+  const [storeSettings, setStoreSettings] = useState(DEFAULT_STORE_SETTINGS)
 
   useEffect(() => {
     let current = true
@@ -69,11 +72,15 @@ export default function Checkout() {
     }
   }, [isLoggedIn, phone])
 
+  useEffect(() => {
+    getStoreSettings().then(setStoreSettings).catch(() => {})
+  }, [])
+
   // Guest checkout is allowed — only wait on the logged-in customer's saved
   // address book when there actually is a logged-in customer to fetch it for.
   if (products === null || (isLoggedIn && user === null)) return null
 
-  const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode, products)
+  const { lines, subtotal, discount, shipping, total } = getCartTotals(items, couponCode, products, coupon, storeSettings)
   const addresses = isLoggedIn ? user.addresses : []
 
   if (lines.length === 0) {
