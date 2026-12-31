@@ -9,7 +9,7 @@ import { createOrder } from '../services/orderService'
 import AddressCard from '../components/checkout/AddressCard'
 import AddressForm from '../components/checkout/AddressForm'
 import CheckoutSummary from '../components/checkout/CheckoutSummary'
-import DemoPayment from '../components/checkout/DemoPayment'
+import RazorpayPayment from '../components/checkout/RazorpayPayment'
 import { DEFAULT_STORE_SETTINGS, getStoreSettings } from '../services/storeSettingsService'
 
 export default function Checkout() {
@@ -111,47 +111,33 @@ export default function Checkout() {
   const needsPhone = isLoggedIn && !phone
   const effectivePhone = isLoggedIn ? phone || checkoutPhone : selectedAddress?.phone
 
-  function previewOrder(status) {
-    return {
-      orderId: `PREVIEW${Date.now()}`,
-      status,
-      placedAt: new Date().toISOString(),
-      items: lines.map(({ item, product }) => ({
-        productId: product.id,
-        size: item.size,
-        qty: item.qty,
-        price: product.price,
-      })),
-      subtotal,
-      discount,
-      shipping,
-      total,
-    }
-  }
-
-  // A failed/simulated-failed payment never calls the API — nothing is
-  // persisted and the bag is kept exactly as it is so the shopper can retry.
-  function simulateFailure() {
-    navigate(`/order/preview/result`, { state: { order: previewOrder('FAILED') } })
-  }
-
-  function placeOrder() {
+  function validateCheckout() {
     if (!selectedAddress) {
       setError('Please add a delivery address before paying.')
-      return
+      return false
     }
     if (needsPhone && !/^\d{10}$/.test(checkoutPhone)) {
       setError('Enter a valid 10-digit mobile number.')
-      return
+      return false
     }
     setError(null)
+    return true
+  }
+
+  function placeOrder(payment) {
     setSubmitting(true)
-    createOrder({
+    return createOrder({
       customer: selectedAddress.name || (isLoggedIn ? user.name : ''),
       phone: effectivePhone,
       address: selectedAddress.line1,
       city: selectedAddress.city,
+      couponCode,
       discount,
+      payment: {
+        razorpayPaymentId: payment.razorpay_payment_id,
+        razorpayOrderId: payment.razorpay_order_id,
+        razorpaySignature: payment.razorpay_signature,
+      },
       items: lines.map(({ item }) => item.kind === 'custom'
         ? { kind: 'custom', customRequestId: item.customRequestId }
         : { productId: item.productId, size: item.size, qty: item.qty }),
@@ -219,7 +205,7 @@ export default function Checkout() {
           </section>
 
           {error && <p className="field-error">{error}</p>}
-          <DemoPayment onSuccess={placeOrder} onFailure={simulateFailure} disabled={submitting} />
+          <RazorpayPayment amount={total} onBeforeOpen={validateCheckout} onSuccess={placeOrder} disabled={submitting} />
         </div>
 
         <CheckoutSummary

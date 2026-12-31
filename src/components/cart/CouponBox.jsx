@@ -19,7 +19,7 @@ export default function CouponBox() {
     }
     setError(null)
     setCode('')
-    applyCoupon(coupon.code)
+    applyCoupon(coupon.code, coupon)
   }
 
   if (couponCode) {

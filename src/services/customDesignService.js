@@ -23,6 +23,10 @@ export async function createCustomDesignDraft(formData) {
         ...image,
         url: image.url?.startsWith('/uploads/') ? API_URL + image.url : image.url,
       })),
+      previewImages: (draft.previewImages ?? []).map((image) => ({
+        ...image,
+        url: image.url?.startsWith('/uploads/') ? API_URL + image.url : image.url,
+      })),
     }
   }
   const body = await response.json().catch(() => null)

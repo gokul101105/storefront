@@ -126,6 +126,7 @@ export default function HeroBanner({ banners }) {
           return (
             <div className="hero-slide" data-position={banner.buttonPosition || 'left-middle'} key={banner._id}>
               <picture>
+                <source media="(max-width: 700px)" srcSet={banner.imageUrlMobile || banner.imageUrl} />
                 <img
                   src={banner.imageUrl}
                   alt=""
