@@ -25,6 +25,7 @@ import ReturnRefundPolicyPage from './pages/ReturnRefundPolicyPage'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
 import TermsConditionsPage from './pages/TermsConditionsPage'
 import TrackOrderPage from './pages/TrackOrderPage'
+import AboutPage from './pages/AboutPage'
 import ProtectedRoute from './components/account/ProtectedRoute'
 import ComingSoonGate from './components/layout/ComingSoonGate'
 
@@ -81,6 +82,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/pages/about" element={<AboutPage />} />
         <Route path="/pages/:slug" element={<StaticPage />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/custom" element={<CustomDesign />} />
