@@ -22,7 +22,6 @@ export default function CustomizationSummary({ categoryName, color, size, qty, s
           </div>
         ))}
       </dl>
-      <p className="custom-summary-price">Final pricing will be confirmed after reviewing your design.</p>
     </div>
   )
 }
