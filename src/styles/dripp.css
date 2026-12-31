@@ -3020,7 +3020,11 @@ th {
 }
 
 .razorpay-payment legend {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
   padding: 0 8px;
+  background: var(--color-surface);
   font-size: .75rem;
   font-weight: 800;
   letter-spacing: .11em;
@@ -3061,7 +3065,8 @@ th {
   margin: 14px 0 10px;
   color: var(--color-muted);
   font-size: 0.86rem;
-  line-height: 1.45;
+  line-height: 1.55;
+  max-width: 48ch;
 }
 
 .payment-method-chips {
