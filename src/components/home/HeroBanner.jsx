@@ -18,6 +18,8 @@ export default function HeroBanner({ banners }) {
   const [dragPx, setDragPx] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
   const drag = useRef(null)
+  const dragPxRef = useRef(0)
+  const dragFrame = useRef(null)
   const trackRef = useRef(null)
   const autoplayTimer = useRef(null)
   const resumeTimer = useRef(null)
@@ -46,7 +48,10 @@ export default function HeroBanner({ banners }) {
 
   useEffect(() => {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) startAutoplay()
-    return pauseAutoplay
+    return () => {
+      pauseAutoplay()
+      if (dragFrame.current) cancelAnimationFrame(dragFrame.current)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [banners?.length])
 
@@ -63,6 +68,7 @@ export default function HeroBanner({ banners }) {
     pauseAutoplay()
     const width = trackRef.current.getBoundingClientRect().width
     drag.current = { startX: event.clientX, pointerId: event.pointerId, width, captured: false }
+    dragPxRef.current = 0
     setIsDragging(true)
   }
 
@@ -79,18 +85,29 @@ export default function HeroBanner({ banners }) {
       drag.current.captured = true
       suppressClick.current = true
     }
-    setDragPx(delta)
+    dragPxRef.current = delta
+    if (!dragFrame.current) {
+      dragFrame.current = requestAnimationFrame(() => {
+        dragFrame.current = null
+        setDragPx(dragPxRef.current)
+      })
+    }
   }
 
   function onPointerUp(event) {
     if (drag.current?.captured) trackRef.current?.releasePointerCapture(event.pointerId)
     if (drag.current) {
       // Positive delta = dragged right = reveal the previous slide.
-      const fraction = dragPx / drag.current.width
+      const fraction = dragPxRef.current / drag.current.width
       if (Math.abs(fraction) > COMMIT_THRESHOLD) goTo(fraction > 0 ? index - 1 : index + 1)
       // Otherwise dragPx resets to 0 below and the transition re-enables, animating a free snap-back.
     }
     drag.current = null
+    dragPxRef.current = 0
+    if (dragFrame.current) {
+      cancelAnimationFrame(dragFrame.current)
+      dragFrame.current = null
+    }
     setIsDragging(false)
     setDragPx(0)
     scheduleResume()
@@ -112,11 +129,15 @@ export default function HeroBanner({ banners }) {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerLeave={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onMouseEnter={pauseAutoplay}
+        onMouseLeave={scheduleResume}
+        onFocus={pauseAutoplay}
+        onBlur={scheduleResume}
         onClickCapture={onClickCapture}
         style={{
           transform: `translateX(calc(-${index * 100}% + ${dragPx}px))`,
-          transition: isDragging ? 'none' : undefined,
+          transition: isDragging ? 'none' : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
         {banners.map((banner, slide) => {
