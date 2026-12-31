@@ -104,8 +104,9 @@ export default function GarmentPreviewStudio({ sides, category, color, colorPrev
 
     const imageSide = hasTurntable ? previewSide : previewAssetSide
     const garmentFile = sides.find(item => item.key === imageSide)?.files?.[0]
-    return <div className="garment-turntable garment-turntable-static">
-      <img src={preview[imageSide + 'ImageUrl']} alt={`${color} garment ${imageSide} view`} />
+    return <div className="garment-preview-stack">
+      <div className="garment-turntable garment-turntable-static" aria-describedby="garment-preview-instructions">
+        <img key={imageSide} className="garment-view-image" src={preview[imageSide + 'ImageUrl']} alt={`${color} garment ${imageSide} view`} />
       {garmentFile?.preview && <>
         <img
           className={`garment-artwork-overlay${placement.locked ? ' is-locked' : ''}`}
@@ -120,15 +121,6 @@ export default function GarmentPreviewStudio({ sides, category, color, colorPrev
           onPointerDown={dragArtwork}
           draggable="false"
         />
-        <div className="garment-placement-controls">
-          {!placement.locked && <label className="garment-placement-size">
-            <span>Design size: {Math.round(Number(placement.scale ?? 1) * 100)}%</span>
-            <input type="range" min="0.4" max="1.8" step="0.05" value={placement.scale ?? 1} onChange={resizeArtwork} aria-label="Adjust design size" />
-          </label>}
-          {placement.locked
-            ? <button type="button" className="button small garment-placement-lock" onClick={unlockPlacement}>Unlock placement</button>
-            : <button type="button" className="button small garment-placement-lock" onClick={lockPlacement}>Okay, lock placement</button>}
-        </div>
       </>}
       {hasTurntable && <>
         <button type="button" className="garment-preview-arrow garment-preview-arrow-left" aria-label="Show front garment view" onClick={() => movePreview('previous')}>
@@ -138,6 +130,16 @@ export default function GarmentPreviewStudio({ sides, category, color, colorPrev
           <ChevronRight size={20} aria-hidden="true" />
         </button>
       </>}
+      </div>
+      {garmentFile?.preview && <div className="garment-placement-controls">
+        {!placement.locked && <label className="garment-placement-size">
+          <span>Design size: {Math.round(Number(placement.scale ?? 1) * 100)}%</span>
+          <input type="range" min="0.4" max="1.8" step="0.05" value={placement.scale ?? 1} onChange={resizeArtwork} aria-label="Adjust design size" aria-valuetext={`${Math.round(Number(placement.scale ?? 1) * 100)} percent`} />
+        </label>}
+        {placement.locked
+          ? <button type="button" className="button small garment-placement-lock" onClick={unlockPlacement}>Unlock placement</button>
+          : <button type="button" className="button small garment-placement-lock" onClick={lockPlacement}>Okay, lock placement</button>}
+      </div>}
     </div>
   }
 
@@ -167,7 +169,7 @@ export default function GarmentPreviewStudio({ sides, category, color, colorPrev
     </figure>}
 
     {category && <p className="preview-selection-line">{category}{color ? ` · ${color}` : ''}</p>}
-    {!showAll && hasGarmentPreview && files[0]?.preview && <p className="preview-notice">Drag the artwork to position it, then click “Okay, lock placement”.</p>}
+    {!showAll && hasGarmentPreview && files[0]?.preview && <p className="preview-notice" id="garment-preview-instructions">Drag the artwork to position it. Adjust the size, then lock the placement when it looks right.</p>}
     <p className="preview-notice">Preview is for reference. Final print placement and colours may vary.</p>
     {zoomed && <Dialog title={`${activeSide?.label} artwork`} close={() => setZoomed(null)}><div className="preview-zoom"><img src={zoomed.preview} alt={`Your uploaded ${activeSide?.label} design, enlarged`} /></div></Dialog>}
   </div>
