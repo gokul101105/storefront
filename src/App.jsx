@@ -26,10 +26,10 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
 import TermsConditionsPage from './pages/TermsConditionsPage'
 import TrackOrderPage from './pages/TrackOrderPage'
 import ProtectedRoute from './components/account/ProtectedRoute'
+import ComingSoonGate from './components/layout/ComingSoonGate'
 
 export default function App() {
-  return (
-    <Routes>
+  return <ComingSoonGate><Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
@@ -92,6 +92,5 @@ export default function App() {
         <Route path="/terms-and-conditions" element={<TermsConditionsPage />} />
         <Route path="/track-order" element={<TrackOrderPage />} />
       </Route>
-    </Routes>
-  )
+  </Routes></ComingSoonGate>
 }
