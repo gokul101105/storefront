@@ -577,6 +577,18 @@ header {
   gap: var(--header-control-gap);
 }
 
+.actions > .cart-link {
+  width: auto;
+  gap: 5px;
+  padding-inline: 4px;
+}
+
+.cart-label {
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
 /* Collapsed-by-default header search: a pill with the icon pinned to its
    right edge at all times (absolutely positioned, so the width transition
    below never shifts or clips it). Touching the icon grows the pill to its
