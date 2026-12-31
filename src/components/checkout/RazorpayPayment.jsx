@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { createRazorpayOrder, verifyRazorpayPayment } from '../../services/paymentService'
 
 const RAZORPAY_SCRIPT = 'https://checkout.razorpay.com/v1/checkout.js'
@@ -64,12 +65,21 @@ export default function RazorpayPayment({ amount, onBeforeOpen, onSuccess, disab
     }
   }
 
-  return <fieldset className="payment-methods">
+  return <fieldset className="payment-methods razorpay-payment">
     <legend>Payment</legend>
-    <p className="payment-disclosure">Pay securely with Razorpay. Your card, UPI or net-banking details are handled by Razorpay.</p>
-    {error && <p className="field-error" role="alert">{error}</p>}
-    <button className="button" type="button" disabled={disabled || busy} onClick={startPayment}>
-      {busy ? 'Opening secure payment…' : `Pay ₹${Number(amount).toLocaleString('en-IN')}`}
+    <div className="payment-card-heading">
+      <span className="payment-card-icon"><ShieldCheck size={21} aria-hidden="true" /></span>
+      <div><strong>Secure checkout</strong><span>Powered by Razorpay</span></div>
+    </div>
+    <p className="payment-disclosure">Pay safely with UPI, cards or net banking. Your payment details never reach our store.</p>
+    <div className="payment-method-chips" aria-label="Available payment methods">
+      <span>UPI</span><span>Cards</span><span>Netbanking</span>
+    </div>
+    {error && <div className="payment-error" role="alert"><strong>Payment could not start</strong><span>{error}</span></div>}
+    <button className="button dark razorpay-pay-button" type="button" disabled={disabled || busy} onClick={startPayment}>
+      <span>{busy ? 'Opening secure payment…' : 'Pay securely'}</span>
+      <span className="razorpay-pay-total">₹{Number(amount).toLocaleString('en-IN')} <ArrowRight size={17} aria-hidden="true" /></span>
     </button>
+    <div className="payment-trust"><ShieldCheck size={14} aria-hidden="true" /> Secure payment · 100% encrypted</div>
   </fieldset>
 }
