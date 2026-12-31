@@ -39,8 +39,9 @@ export default function Header({ cartCount = 0, onMenuClick, navHidden = false }
             <Heart aria-hidden="true" />
             {wishlistCount > 0 && <b aria-hidden="true">{wishlistCount}</b>}
           </NavLink>
-          <Link to="/cart" className="bag icon" aria-label={`Shopping bag, ${cartCount} items`}>
+          <Link to="/cart" className="bag icon cart-link" aria-label={`Shopping bag, ${cartCount} items`}>
             <ShoppingBag aria-hidden="true" />
+            <span className="cart-label">Cart</span>
             <b aria-hidden="true">{cartCount}</b>
           </Link>
         </div>
