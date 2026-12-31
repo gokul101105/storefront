@@ -3023,6 +3023,8 @@ th {
   display: inline-block;
   position: relative;
   z-index: 1;
+  top: 8px;
+  margin-bottom: 8px;
   padding: 0 8px;
   background: var(--color-surface);
   font-size: .75rem;
