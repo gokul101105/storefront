@@ -19,11 +19,48 @@ import EmptyState from '../shared/EmptyState'
 import ErrorState from '../shared/ErrorState'
 
 const INITIAL_SIDES = [
-  { key: 'front', label: 'Front', custom: false, files: [] },
-  { key: 'back', label: 'Back', custom: false, files: [] },
+  { key: 'front', label: 'Front', custom: false, files: [], placement: { x: 50, y: 50, scale: 1, locked: false } },
+  { key: 'back', label: 'Back', custom: false, files: [], placement: { x: 50, y: 50, scale: 1, locked: false } },
 ]
 
 let nextSideId = 1
+
+function loadPreviewImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image()
+    image.crossOrigin = 'anonymous'
+    image.onload = () => resolve(image)
+    image.onerror = () => reject(new Error('Could not prepare the garment preview.'))
+    image.src = new URL(src, window.location.origin).toString()
+  })
+}
+
+async function makePreviewScreenshot(garmentUrl, artworkUrl, placement) {
+  const [garment, artwork] = await Promise.all([loadPreviewImage(garmentUrl), loadPreviewImage(artworkUrl)])
+  const canvas = document.createElement('canvas')
+  canvas.width = 800
+  canvas.height = 1000
+  const context = canvas.getContext('2d')
+  context.clearRect(0, 0, canvas.width, canvas.height)
+  const garmentScale = Math.min(canvas.width / garment.width, canvas.height / garment.height)
+  const garmentWidth = garment.width * garmentScale
+  const garmentHeight = garment.height * garmentScale
+  context.drawImage(garment, (canvas.width - garmentWidth) / 2, (canvas.height - garmentHeight) / 2, garmentWidth, garmentHeight)
+
+  const artworkWidth = canvas.width * 0.34 * Number(placement?.scale ?? 1)
+  const artworkScale = artworkWidth / artwork.width
+  const artworkHeight = artwork.height * artworkScale
+  context.drawImage(
+    artwork,
+    (Number(placement?.x ?? 50) / 100) * canvas.width - artworkWidth / 2,
+    (Number(placement?.y ?? 50) / 100) * canvas.height - artworkHeight / 2,
+    artworkWidth,
+    artworkHeight,
+  )
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Could not create the garment preview.')), 'image/webp', .88)
+  })
+}
 
 export default function CustomDesignForm() {
   const allCategories = getCategories()
@@ -93,7 +130,13 @@ export default function CustomDesignForm() {
 
   function addSide(label) {
     const key = `side-${nextSideId++}`
-    setSides((list) => [...list, { key, label: label || 'Additional Side', custom: true, files: [] }])
+    setSides((list) => [...list, { key, label: label || 'Additional Side', custom: true, files: [], placement: { x: 50, y: 50, scale: 1, locked: false } }])
+  }
+
+  function updatePlacement(sideKey, patch) {
+    setSides((list) => list.map((side) => side.key === sideKey
+      ? { ...side, placement: { x: 50, y: 50, scale: 1, locked: false, ...side.placement, ...patch } }
+      : side))
   }
 
   function removeSide(sideKey) {
@@ -121,7 +164,7 @@ export default function CustomDesignForm() {
     setSize((current) => (option?.sizes.includes(current) ? current : option?.sizes[0] ?? ''))
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const totalFiles = sides.reduce((sum, s) => sum + s.files.length, 0)
     const option = options?.find((r) => r.categorySlug === category)
@@ -144,24 +187,36 @@ export default function CustomDesignForm() {
     setSubmitError(null)
     setSubmitting(true)
 
-    const formData = new FormData()
-    formData.append('category', category)
-    formData.append('size', size)
-    formData.append('color', color)
-    formData.append('qty', qty)
-    formData.append('placement', placement)
-    formData.append('sidesMeta', JSON.stringify(sides.map((s) => ({ key: s.key, label: s.label }))))
-    sides.forEach((s) => {
-      s.files.forEach((f) => formData.append(`design_${s.key}`, f.file))
-    })
+    try {
+      const formData = new FormData()
+      formData.append('category', category)
+      formData.append('size', size)
+      formData.append('color', color)
+      formData.append('qty', qty)
+      formData.append('placement', placement)
+      formData.append('sidesMeta', JSON.stringify(sides.map((s) => ({ key: s.key, label: s.label }))))
+      sides.forEach((s) => s.files.forEach((f) => formData.append(`design_${s.key}`, f.file)))
 
-    createCustomDesignDraft(formData)
-      .then((draft) => {
-        addCustomItem(draft)
-        navigate('/cart')
-      })
-      .catch((err) => setSubmitError(err.message))
-      .finally(() => setSubmitting(false))
+      const preview = selectedCategory?.colorPreviewImages?.find((item) => item.color === color)
+      const previewMeta = []
+      for (const side of sides) {
+        const artwork = side.files[0]
+        const garmentUrl = side.key === 'back' ? preview?.backImageUrl : preview?.frontImageUrl
+        if (!artwork?.preview || !garmentUrl || !side.placement?.locked) continue
+        const screenshot = await makePreviewScreenshot(garmentUrl, artwork.preview, side.placement)
+        formData.append(`preview_${side.key}`, screenshot, `${side.key}-garment-preview.webp`)
+        previewMeta.push({ key: side.key, label: side.label })
+      }
+      formData.append('previewMeta', JSON.stringify(previewMeta))
+
+      const draft = await createCustomDesignDraft(formData)
+      addCustomItem(draft)
+      navigate('/cart')
+    } catch (err) {
+      setSubmitError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (submitted) {
@@ -230,6 +285,7 @@ export default function CustomDesignForm() {
         ...(catalogueCategory ?? { slug: r.categorySlug, name: r.categoryName }),
         name: catalogueCategory?.name ?? r.categoryName,
         imageUrl: r.imageUrl || catalogueCategory?.imageUrl || '',
+        colorPreviewImages: r.colorPreviewImages ?? [],
       }
     })
 
@@ -250,7 +306,13 @@ export default function CustomDesignForm() {
   return (
     <div className="custom-studio">
       <div className="custom-studio-preview">
-        <GarmentPreviewStudio sides={sides} category={selectedCategory?.name} color={color} />
+        <GarmentPreviewStudio
+          sides={sides}
+          category={selectedCategory?.name}
+          color={color}
+          colorPreviewImages={selectedCategory?.colorPreviewImages}
+          onPlacementChange={updatePlacement}
+        />
       </div>
 
       <form className="custom-studio-fields" onSubmit={handleSubmit}>
